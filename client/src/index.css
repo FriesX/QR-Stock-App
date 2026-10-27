@@ -1,0 +1,62 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans text-slate-800 antialiased;
+    background:
+      radial-gradient(900px 500px at 0% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(20, 184, 166, 0.14), transparent 60%),
+      #f1f5f9;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  h1 { @apply text-2xl font-bold tracking-tight text-slate-900; }
+  h2 { @apply text-lg font-semibold text-slate-900; }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-white/60 bg-white/70 shadow-soft backdrop-blur-xl;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition duration-200
+      hover:-translate-y-0.5 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-indigo-600 to-violet-700 text-white shadow-md hover:shadow-glow;
+  }
+  .btn-accent {
+    @apply btn bg-gradient-to-r from-teal-500 to-emerald-600 text-white shadow-md hover:shadow-lg;
+  }
+  .btn-ghost {
+    @apply btn border border-slate-200 bg-white/70 text-slate-700 hover:bg-white hover:shadow-md;
+  }
+  .btn-danger {
+    @apply btn bg-gradient-to-r from-rose-500 to-red-600 text-white shadow-md hover:shadow-lg;
+  }
+  .input {
+    @apply w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm outline-none transition
+      focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100;
+  }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .td { @apply px-4 py-3 text-sm; }
+  .tr-hover { @apply transition duration-150 hover:bg-indigo-50/70 hover:shadow-sm; }
+}
+
+/* Print: show only the label sheet */
+@media print {
+  body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  #print-area, #print-area * { visibility: visible !important; }
+  #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 0 !important; box-shadow: none !important; background: #fff !important; }
+  .no-print { display: none !important; }
+  .qr-label { break-inside: avoid; }
+}
