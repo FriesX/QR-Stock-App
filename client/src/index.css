@@ -7,56 +7,135 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary: #334155;
+  --color-secondary: #475569;
+  --color-accent: #059669;
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-card: #ffffff;
+  --color-border: #e2e8f0;
+}
+
 @layer base {
+  * {
+    border-color: #e2e8f0;
+  }
+
   body {
-    @apply font-sans text-slate-800 antialiased;
-    background:
-      radial-gradient(900px 500px at 0% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
-      radial-gradient(800px 500px at 100% 0%, rgba(20, 184, 166, 0.14), transparent 60%),
-      #f1f5f9;
-    background-attachment: fixed;
+    @apply bg-slate-50 font-sans text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900;
     min-height: 100vh;
   }
-  h1 { @apply text-2xl font-bold tracking-tight text-slate-900; }
-  h2 { @apply text-lg font-semibold text-slate-900; }
+
+  h1 {
+    @apply text-xl font-bold tracking-tight text-slate-900 md:text-2xl;
+  }
+  h2 {
+    @apply text-base font-semibold tracking-tight text-slate-900 md:text-lg;
+  }
+  h3 {
+    @apply text-sm font-semibold text-slate-800;
+  }
 }
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-white/60 bg-white/70 shadow-soft backdrop-blur-xl;
+    @apply rounded-xl border border-slate-200/90 bg-white shadow-xs transition-shadow duration-200;
   }
+
+  .card-hover {
+    @apply card hover:border-slate-300 hover:shadow-md;
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition duration-200
-      hover:-translate-y-0.5 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-150 cursor-pointer disabled:pointer-events-none disabled:opacity-50 select-none;
   }
+
   .btn-primary {
-    @apply btn bg-gradient-to-r from-indigo-600 to-violet-700 text-white shadow-md hover:shadow-glow;
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40;
   }
+
   .btn-accent {
-    @apply btn bg-gradient-to-r from-teal-500 to-emerald-600 text-white shadow-md hover:shadow-lg;
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-xs;
   }
+
+  .btn-secondary {
+    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 active:bg-slate-100 shadow-xs;
+  }
+
   .btn-ghost {
-    @apply btn border border-slate-200 bg-white/70 text-slate-700 hover:bg-white hover:shadow-md;
+    @apply btn border border-transparent bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200;
   }
+
   .btn-danger {
-    @apply btn bg-gradient-to-r from-rose-500 to-red-600 text-white shadow-md hover:shadow-lg;
+    @apply btn bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-xs;
   }
+
   .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm outline-none transition
-      focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100;
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-100 disabled:text-slate-500;
   }
-  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500; }
-  .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
-  .td { @apply px-4 py-3 text-sm; }
-  .tr-hover { @apply transition duration-150 hover:bg-indigo-50/70 hover:shadow-sm; }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600;
+  }
+
+  .th {
+    @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 bg-slate-50/90 border-b border-slate-200;
+  }
+
+  .td {
+    @apply px-4 py-3 text-sm text-slate-700 border-b border-slate-100 align-middle;
+  }
+
+  .tr-hover {
+    @apply transition-colors duration-150 hover:bg-slate-50/90;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .kbd {
+    @apply rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 shadow-xs;
+  }
 }
 
-/* Print: show only the label sheet */
+/* Print styling: show only the label sheet */
 @media print {
-  body { background: #fff !important; }
-  body * { visibility: hidden !important; }
-  #print-area, #print-area * { visibility: visible !important; }
-  #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 0 !important; box-shadow: none !important; background: #fff !important; }
-  .no-print { display: none !important; }
-  .qr-label { break-inside: avoid; }
+  body {
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  #print-area,
+  #print-area * {
+    visibility: visible !important;
+  }
+  #print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .qr-label {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

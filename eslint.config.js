@@ -3,7 +3,7 @@ const globals = require('globals');
 const react = require('eslint-plugin-react');
 
 module.exports = [
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', 'server/uploads/**'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', 'server/uploads/**', '.agents/**', 'design-system/**'] },
   js.configs.recommended,
   {
     files: ['server/**/*.js', 'eslint.config.js', 'playwright.config.js', 'ecosystem.config.js', 'e2e/**/*.js'],

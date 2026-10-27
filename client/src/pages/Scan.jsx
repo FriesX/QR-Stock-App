@@ -4,7 +4,12 @@ import { api, errorMessage } from '../api';
 import { useAuth, can } from '../AuthContext';
 import { useI18n } from '../i18n';
 import { useToast } from '../components/Toast';
-import { TableSkeleton, fmtDate } from '../components/ui';
+import { TableSkeleton, fmtDate, EmptyState } from '../components/ui';
+import {
+  IconScan,
+  IconLocation,
+  IconChevronRight,
+} from '../components/Icons';
 
 export default function Scan() {
   const { t } = useI18n();
@@ -33,24 +38,77 @@ export default function Scan() {
   };
 
   return (
-    <div className="space-y-5">
-      <h1>{t('scan.title')}</h1>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="border-b border-slate-200/80 pb-5">
+        <h1>{t('scan.title')}</h1>
+        <p className="mt-1 text-xs text-slate-500">{t('scan.subtitle')}</p>
+      </div>
+
+      {/* Start Audit Card for Technicians / Admins */}
       {can(user, 'startAudit') && (
-        <div className="card flex flex-wrap items-end gap-3 p-5">
-          <label className="block">
-            <span className="label">{t('scan.selectLocation')}</span>
-            <select className="input" value={locationId} onChange={(e) => setLocationId(e.target.value)}>
-              {locations.map((l) => <option key={l.id} value={l.id}>{l.code} – {l.name}</option>)}
-            </select>
-          </label>
-          <button className="btn-primary" onClick={start} disabled={!locationId}>⌖ {t('scan.startAudit')}</button>
+        <div className="card p-5 border-brand-200/80 bg-brand-50/20">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-md">
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-700">
+                {t('scan.startAudit')}
+              </span>
+              <p className="mt-1 text-xs text-slate-600">
+                Pilih lokasi atau lantai gedung untuk memulai sesi stock opname baru.
+              </p>
+              <div className="mt-3">
+                <label className="block">
+                  <span className="label">{t('scan.selectLocation')}</span>
+                  <div className="relative">
+                    <select
+                      className="input !pl-9 text-xs font-semibold"
+                      value={locationId}
+                      onChange={(e) => setLocationId(e.target.value)}
+                    >
+                      {locations.map((l) => (
+                        <option key={l.id} value={l.id}>
+                          {l.code} – {l.name}
+                        </option>
+                      ))}
+                    </select>
+                    <IconLocation className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="btn-primary !py-2.5 !px-5 text-sm font-semibold flex items-center justify-center gap-2 shadow-sm shrink-0"
+              onClick={start}
+              disabled={!locationId}
+            >
+              <IconScan className="w-4 h-4" />
+              <span>{t('scan.startAudit')}</span>
+            </button>
+          </div>
         </div>
       )}
 
+      {/* Audit Sessions Table */}
       <div className="card overflow-hidden">
-        <h2 className="p-5 pb-2">{t('scan.sessions')}</h2>
+        <div className="border-b border-slate-100 p-5 bg-slate-50/50 flex items-center justify-between">
+          <div>
+            <h2>{t('scan.sessions')}</h2>
+            <p className="text-xs text-slate-500">
+              {sessions ? `${sessions.length} ${t('scan.sessions').toLowerCase()}` : ''}
+            </p>
+          </div>
+        </div>
+
         {!sessions ? (
-          <TableSkeleton cols={5} />
+          <TableSkeleton cols={6} rows={5} />
+        ) : sessions.length === 0 ? (
+          <EmptyState
+            icon={IconScan}
+            title={t('common.noData')}
+            description="Belum ada sesi audit stock opname yang tercatat."
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -62,26 +120,65 @@ export default function Scan() {
                   <th className="th">{t('scan.startedBy')}</th>
                   <th className="th">{t('common.date')}</th>
                   <th className="th">MATCHED / MISSING</th>
-                  <th className="th" />
+                  <th className="th text-right">{t('common.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {sessions.map((s) => (
-                  <tr key={s.id} className="tr-hover">
-                    <td className="td font-semibold">{s.id}</td>
-                    <td className="td">{s.location_code}</td>
-                    <td className="td">
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}`}>
-                        {s.status === 'Completed' ? t('scan.completed') : t('scan.inProgress')}
-                      </span>
-                    </td>
-                    <td className="td">{s.started_by_name}</td>
-                    <td className="td">{fmtDate(s.started_at)}</td>
-                    <td className="td">{s.counts.MATCHED || 0} / {s.counts.MISSING || 0}</td>
-                    <td className="td text-right"><Link className="btn-ghost !px-3 !py-1" to={`/scan/${s.id}`}>{t('scan.open')}</Link></td>
-                  </tr>
-                ))}
-                {!sessions.length && <tr><td className="td text-center text-slate-400" colSpan={7}>{t('common.noData')}</td></tr>}
+                {sessions.map((s) => {
+                  const matched = s.counts?.MATCHED || 0;
+                  const missing = s.counts?.MISSING || 0;
+                  const total = matched + missing || 1;
+                  const pct = Math.round((matched / total) * 100);
+
+                  return (
+                    <tr key={s.id} className="tr-hover">
+                      <td className="td font-mono font-bold text-slate-900">#{s.id}</td>
+                      <td className="td font-semibold text-slate-800">
+                        <span className="font-mono">{s.location_code}</span>
+                      </td>
+                      <td className="td">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            s.status === 'Completed'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : 'bg-brand-50 text-brand-700 border border-brand-200 animate-pulse'
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              s.status === 'Completed' ? 'bg-emerald-500' : 'bg-brand-500'
+                            }`}
+                          />
+                          {s.status === 'Completed' ? t('scan.completed') : t('scan.inProgress')}
+                        </span>
+                      </td>
+                      <td className="td text-slate-700 font-medium">{s.started_by_name}</td>
+                      <td className="td text-xs text-slate-500">{fmtDate(s.started_at)}</td>
+                      <td className="td">
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 w-20 overflow-hidden rounded-full bg-slate-100 border border-slate-200">
+                            <div
+                              className="h-full bg-emerald-500"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="font-mono text-xs font-semibold text-slate-700">
+                            {matched} / {missing}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="td text-right">
+                        <Link
+                          to={`/scan/${s.id}`}
+                          className="btn-secondary !py-1.5 !px-3 text-xs font-semibold inline-flex items-center gap-1"
+                        >
+                          <span>{t('scan.open')}</span>
+                          <IconChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
