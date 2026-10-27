@@ -40,7 +40,19 @@ export default {
     resolve: '关闭工单', restoreUp: '将资产恢复为运行中', ticketOpened: '工单已创建',
     statusUpdated: '状态已更新', noTickets: '暂无工单', noHistory: '暂无历史', openStatus: '未关闭',
     resolved: '已解决', addFiles: '添加文件', update: '更新', fileTooBig: '文件超过 10 MB',
-    fileType: '仅允许 PNG、JPG 和 JPEG 文件', events: {
+    fileType: '仅允许 PNG、JPG 和 JPEG 文件',
+    bundle: '工位关联设备与外设',
+    bundleDesc: '连接到该工位单元的外围设备',
+    noPeripherals: '该工位无其他附属设备',
+    quickTicket: '+ 工单 / 问题记录',
+    quickReplace: '⇄ 更换设备',
+    openTicketFor: '为 {code} 创建工单',
+    replaceDeviceFor: '更换设备 {code}',
+    selectReplacementPrompt: '从库存或备件中选择替换设备',
+    noCandidates: '未找到同类型可用替换设备',
+    viewDetails: '查看详情',
+    inStorage: '仓库中',
+    events: {
       CREATED: '已创建', MOVED: '已移动', SERIAL_CHANGED: '序列号变更', STATUS_CHANGED: '状态变更',
       TICKET_OPENED: '工单创建', TICKET_RESOLVED: '工单解决',
     },
@@ -57,6 +69,7 @@ export default {
     waiting: '等待扫描...', readOnly: '本次盘点已完成', newSession: '新建盘点',
     sessions: '盘点记录', open: '打开', startedBy: '发起人', time: '时间', result: '结果',
     viewOnlyUser: '扫描需要技术员或管理员权限', selectLocation: '选择楼层',
+    bundleTitle: '关联工位设备列表',
     results: { MATCHED: '匹配', UNKNOWN: '未知', MISMATCH_LOC: '位置不符', DUPLICATE: '重复', MISSING: '缺失' },
     messages: {
       MATCHED: '资产位于正确位置', UNKNOWN: '数据库中无此资产',
@@ -68,6 +81,6 @@ export default {
     title: '用户管理', newUser: '新建用户', editUser: '编辑用户', newPassword: '新密码（留空则不修改）',
     roles: { ADMIN: '管理员', TECHNICIAN: 'IT 支持技术员', USER: '用户（只读）' },
   },
-  status: { 'Up Running': '运行中', Broken: '故障', Replaced: '已更换', Open: '未关闭', Resolved: '已解决' },
+  status: { New: '全新', 'Up Running': '运行中', Broken: '故障', Repaired: '已修复', Replaced: '已更换', Open: '未关闭', Resolved: '已解决' },
   types: { CPU: '主机', MONITOR: '显示器', KEYBOARD: '键盘', MOUSE: '鼠标', HEADSET: '耳机' },
 };

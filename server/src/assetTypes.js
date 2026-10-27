@@ -8,7 +8,7 @@ const ASSET_TYPES = {
 };
 
 const TYPE_KEYS = Object.keys(ASSET_TYPES);
-const STATUSES = ['Up Running', 'Broken', 'Replaced'];
+const STATUSES = ['New', 'Up Running', 'Broken', 'Repaired', 'Replaced'];
 
 const formatAssetCode = (type, seq) =>
   `${ASSET_TYPES[type].prefix}-${String(seq).padStart(4, '0')}`;

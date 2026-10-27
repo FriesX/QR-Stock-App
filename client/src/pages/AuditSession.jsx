@@ -5,7 +5,7 @@ import { api, errorMessage } from '../api';
 import { useAuth, can } from '../AuthContext';
 import { useI18n } from '../i18n';
 import { useToast } from '../components/Toast';
-import { RESULT_STYLES, ResultBadge } from '../components/Badges';
+import { RESULT_STYLES, ResultBadge, StatusBadge } from '../components/Badges';
 import { Skeleton, fmtDate } from '../components/ui';
 
 const RESULTS = ['MATCHED', 'UNKNOWN', 'MISMATCH_LOC', 'DUPLICATE', 'MISSING'];
@@ -160,7 +160,14 @@ export default function AuditSession() {
 
       {inProgress && (
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="card space-y-4 p-5">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit(code);
+              setCode('');
+            }}
+            className="card space-y-4 p-5"
+          >
             <input
               ref={input}
               className="input !py-4 text-center font-mono text-lg"
@@ -172,11 +179,12 @@ export default function AuditSession() {
               autoComplete="off"
               autoFocus
             />
-            <button className="btn-ghost" onClick={() => setCamera(!camera)}>
+            <button type="submit" className="hidden" aria-hidden="true" tabIndex={-1} />
+            <button type="button" className="btn-ghost" onClick={() => setCamera(!camera)}>
               📷 {camera ? t('scan.stopCamera') : t('scan.camera')}
             </button>
             {camera && <Camera onCode={submit} onStop={() => setCamera(false)} />}
-          </div>
+          </form>
 
           <div
             key={last?.scan.id || 'idle'}
@@ -191,7 +199,7 @@ export default function AuditSession() {
                 <div className="mt-1 font-mono text-lg">{last.code}</div>
                 {last.asset && (
                   <div className="mt-1 text-sm opacity-90">
-                    {last.asset.type_name} · {last.asset.workstation_code} · {last.asset.location_code}
+                    {last.asset.type_name} · {last.asset.workstation_code || t('asset.inStorage')} · {last.asset.location_code}
                   </div>
                 )}
                 <div className="mt-2 text-sm opacity-90">
@@ -202,6 +210,31 @@ export default function AuditSession() {
               <div className="text-lg font-semibold">{t('scan.waiting')}</div>
             )}
           </div>
+
+          {last?.bundle && last.bundle.length > 0 && (
+            <div className="card col-span-full p-4 bg-white/80">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  {t('scan.bundleTitle')} ({last.asset?.workstation_code})
+                </span>
+                <span className="text-xs text-slate-400">{last.bundle.length} devices</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                {last.bundle.map((b) => (
+                  <div
+                    key={b.id}
+                    className={`rounded-lg border p-2 text-xs transition ${b.asset_code === last.code ? 'border-indigo-500 bg-indigo-50/50 ring-2 ring-indigo-200' : 'border-slate-200 bg-white'}`}
+                  >
+                    <div className="font-semibold text-slate-600">{t('types.' + b.asset_type)}</div>
+                    <div className="font-mono font-bold text-slate-800">{b.asset_code}</div>
+                    <div className="mt-1">
+                      <StatusBadge status={b.status} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

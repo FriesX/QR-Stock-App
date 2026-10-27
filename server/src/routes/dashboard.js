@@ -12,15 +12,18 @@ router.get(
   wrap(async (req, res) => {
     const loc = req.query.location_id ? Number(req.query.location_id) : null;
     const p = [loc];
-    const locFilter = '($1::int IS NULL OR w.location_id=$1)';
+    const locFilter = '($1::int IS NULL OR a.location_id=$1)';
+    const wsLocFilter = '($1::int IS NULL OR w.location_id=$1)';
 
     const [totals, wsStats, byLocation, byType, tickets, lastAudit] = await Promise.all([
       db.query(
         `SELECT COUNT(*)::int AS assets,
+           COUNT(*) FILTER (WHERE a.status='New')::int AS new,
            COUNT(*) FILTER (WHERE a.status='Up Running')::int AS up_running,
            COUNT(*) FILTER (WHERE a.status='Broken')::int AS broken,
+           COUNT(*) FILTER (WHERE a.status='Repaired')::int AS repaired,
            COUNT(*) FILTER (WHERE a.status='Replaced')::int AS replaced
-         FROM assets a JOIN workstations w ON w.id=a.workstation_id
+         FROM assets a
          WHERE a.is_active AND ${locFilter}`,
         p
       ),
@@ -28,30 +31,28 @@ router.get(
         `SELECT COUNT(*)::int AS workstations,
            COUNT(*) FILTER (WHERE (SELECT COUNT(DISTINCT a.asset_type) FROM assets a
              WHERE a.workstation_id=w.id AND a.is_active AND a.status <> 'Replaced') < $2)::int AS incomplete
-         FROM workstations w WHERE w.is_active AND ${locFilter}`,
+         FROM workstations w WHERE w.is_active AND ${wsLocFilter}`,
         [loc, TYPE_KEYS.length]
       ),
       db.query(
         `SELECT l.id, l.code, l.name,
            (SELECT COUNT(*)::int FROM workstations w WHERE w.location_id=l.id AND w.is_active) AS workstations,
-           COUNT(a.id)::int AS assets,
-           COUNT(a.id) FILTER (WHERE a.status='Broken')::int AS broken
+           (SELECT COUNT(*)::int FROM assets a WHERE a.location_id=l.id AND a.is_active) AS assets,
+           (SELECT COUNT(*)::int FROM assets a WHERE a.location_id=l.id AND a.is_active AND a.status='Broken') AS broken
          FROM locations l
-         LEFT JOIN workstations w ON w.location_id=l.id AND w.is_active
-         LEFT JOIN assets a ON a.workstation_id=w.id AND a.is_active
          WHERE l.is_active AND ($1::int IS NULL OR l.id=$1)
-         GROUP BY l.id ORDER BY l.code`,
+         ORDER BY l.code`,
         p
       ),
       db.query(
         `SELECT a.asset_type, COUNT(*)::int AS count
-         FROM assets a JOIN workstations w ON w.id=a.workstation_id
+         FROM assets a
          WHERE a.is_active AND ${locFilter} GROUP BY a.asset_type`,
         p
       ),
       db.query(
         `SELECT COUNT(*)::int AS open FROM tickets t JOIN assets a ON a.id=t.asset_id
-         JOIN workstations w ON w.id=a.workstation_id WHERE t.status='Open' AND ${locFilter}`,
+         WHERE t.status='Open' AND a.is_active AND ${locFilter}`,
         p
       ),
       db.query(

@@ -6,7 +6,7 @@ import { useAuth, can } from '../AuthContext';
 import { useI18n } from '../i18n';
 import { useToast } from '../components/Toast';
 import { StatusBadge } from '../components/Badges';
-import { Field, Skeleton, fmtDate } from '../components/ui';
+import { Field, Modal, Skeleton, fmtDate } from '../components/ui';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const OK_EXT = /\.(png|jpe?g)$/i;
@@ -103,6 +103,148 @@ function TicketCard({ ticket, canEdit, onChanged }) {
   );
 }
 
+function QuickTicketModal({ targetAsset, onClose, onSaved }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const [notes, setNotes] = useState('');
+  const [files, setFiles] = useState([]);
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const err = validateFiles(files, t);
+    if (err) return toast(err, 'error');
+    setSaving(true);
+    const fd = new FormData();
+    fd.append('issue_notes', notes);
+    files.forEach((f) => fd.append('files', f));
+    try {
+      await api.post(`/assets/${targetAsset.id}/tickets`, fd);
+      toast(t('asset.ticketOpened'));
+      onSaved();
+      onClose();
+    } catch (er) {
+      toast(errorMessage(er), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal title={t('asset.openTicketFor', { code: targetAsset.asset_code })} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <Field label={t('asset.issueNotes')}>
+          <textarea
+            className="input"
+            rows={3}
+            required
+            placeholder="Catatan masalah atau kerusakan..."
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        </Field>
+        <Field label={t('asset.attachments')}>
+          <input
+            type="file"
+            multiple
+            accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+            className="input"
+            onChange={(e) => setFiles([...e.target.files])}
+          />
+        </Field>
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" className="btn-ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </button>
+          <button type="submit" className="btn-danger" disabled={saving || !notes.trim()}>
+            {t('asset.openTicket')}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function QuickReplaceModal({ targetAsset, onClose, onSaved }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const [candidates, setCandidates] = useState([]);
+  const [replacementId, setReplacementId] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    api
+      .get('/assets', { params: { type: targetAsset.asset_type } })
+      .then((r) => {
+        setCandidates(r.data.filter((a) => a.id !== targetAsset.id && a.status !== 'Replaced'));
+      })
+      .finally(() => setLoading(false));
+  }, [targetAsset]);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!replacementId) return;
+    setSaving(true);
+    try {
+      await api.patch(`/assets/${targetAsset.id}/status`, {
+        status: 'Replaced',
+        replaced_by_id: Number(replacementId),
+      });
+      toast(t('asset.statusUpdated'));
+      onSaved();
+      onClose();
+    } catch (er) {
+      toast(errorMessage(er), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal title={t('asset.replaceDeviceFor', { code: targetAsset.asset_code })} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <p className="text-sm text-slate-600">{t('asset.selectReplacementPrompt')}</p>
+        <Field label={t('asset.replacement')}>
+          {loading ? (
+            <Skeleton className="h-10 w-full" />
+          ) : candidates.length === 0 ? (
+            <p className="rounded-lg bg-amber-50 p-2 text-xs font-medium text-amber-700">
+              {t('asset.noCandidates')}
+            </p>
+          ) : (
+            <select
+              className="input"
+              required
+              value={replacementId}
+              onChange={(e) => setReplacementId(e.target.value)}
+            >
+              <option value="">{t('asset.selectReplacement')}</option>
+              {candidates.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.asset_code} [{c.status}] ({c.workstation_code || c.location_name}) - SN: {c.serial_number}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" className="btn-ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </button>
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={saving || !replacementId || candidates.length === 0}
+          >
+            {t('common.save')}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
 export default function AssetDetail() {
   const { id } = useParams();
   const { t } = useI18n();
@@ -115,11 +257,23 @@ export default function AssetDetail() {
   const [newStatus, setNewStatus] = useState('');
   const [replacementId, setReplacementId] = useState('');
   const [missing, setMissing] = useState(false);
+  const [ticketModalAsset, setTicketModalAsset] = useState(null);
+  const [replaceModalAsset, setReplaceModalAsset] = useState(null);
 
   const load = useCallback(() => {
-    api.get(`/assets/${id}`).then((r) => { setAsset(r.data); setNewStatus(r.data.status); }).catch(() => setMissing(true));
+    api
+      .get(`/assets/${id}`)
+      .then((r) => {
+        setAsset(r.data);
+        setNewStatus(r.data.status);
+      })
+      .catch(() => setMissing(true));
   }, [id]);
-  useEffect(() => { setAsset(null); load(); }, [load]);
+
+  useEffect(() => {
+    setAsset(null);
+    load();
+  }, [load]);
 
   useEffect(() => {
     if (asset && newStatus === 'Replaced') {
@@ -136,7 +290,10 @@ export default function AssetDetail() {
 
   const changeStatus = async () => {
     try {
-      await api.patch(`/assets/${asset.id}/status`, { status: newStatus, replaced_by_id: newStatus === 'Replaced' ? replacementId : undefined });
+      await api.patch(`/assets/${asset.id}/status`, {
+        status: newStatus,
+        replaced_by_id: newStatus === 'Replaced' ? Number(replacementId) : undefined,
+      });
       toast(t('asset.statusUpdated'));
       load();
     } catch (e) {
@@ -165,10 +322,14 @@ export default function AssetDetail() {
 
   return (
     <div className="space-y-5">
-      <Link to="/master" className="text-sm font-semibold text-indigo-600 hover:underline">← {t('common.back')}</Link>
+      <Link to="/master" className="text-sm font-semibold text-indigo-600 hover:underline">
+        ← {t('common.back')}
+      </Link>
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="card flex flex-col items-center gap-4 p-6 lg:col-span-1">
-          <div className="rounded-xl bg-white p-3 shadow-soft"><QRCodeSVG value={asset.asset_code} size={150} /></div>
+          <div className="rounded-xl bg-white p-3 shadow-soft">
+            <QRCodeSVG value={asset.asset_code} size={150} />
+          </div>
           <div className="font-mono text-xl font-bold">{asset.asset_code}</div>
           <StatusBadge status={asset.status} />
         </div>
@@ -179,16 +340,35 @@ export default function AssetDetail() {
               [t('common.type'), t('types.' + asset.asset_type)],
               [t('common.serial'), asset.serial_number],
               [t('common.location'), `${asset.location_code} – ${asset.location_name}`],
-              [t('common.workstation'), asset.workstation_code],
+              [t('common.workstation'), asset.workstation_code || t('asset.inStorage')],
               [t('common.created'), fmtDate(asset.created_at)],
             ].map(([k, v]) => (
-              <div key={k}><dt className="label">{k}</dt><dd className="font-medium">{v}</dd></div>
+              <div key={k}>
+                <dt className="label">{k}</dt>
+                <dd className="font-medium">{v}</dd>
+              </div>
             ))}
             {asset.replaced_by && (
-              <div><dt className="label">{t('asset.replacedBy')}</dt><dd><Link className="font-mono font-semibold text-indigo-600" to={`/assets/${asset.replaced_by.id}`}>{asset.replaced_by.asset_code}</Link></dd></div>
+              <div>
+                <dt className="label">{t('asset.replacedBy')}</dt>
+                <dd>
+                  <Link className="font-mono font-semibold text-indigo-600" to={`/assets/${asset.replaced_by.id}`}>
+                    {asset.replaced_by.asset_code}
+                  </Link>
+                </dd>
+              </div>
             )}
             {asset.replaces.length > 0 && (
-              <div><dt className="label">{t('asset.replaces')}</dt><dd>{asset.replaces.map((r) => <Link key={r.id} className="mr-2 font-mono font-semibold text-indigo-600" to={`/assets/${r.id}`}>{r.asset_code}</Link>)}</dd></div>
+              <div>
+                <dt className="label">{t('asset.replaces')}</dt>
+                <dd>
+                  {asset.replaces.map((r) => (
+                    <Link key={r.id} className="mr-2 font-mono font-semibold text-indigo-600" to={`/assets/${r.id}`}>
+                      {r.asset_code}
+                    </Link>
+                  ))}
+                </dd>
+              </div>
             )}
           </dl>
 
@@ -196,16 +376,38 @@ export default function AssetDetail() {
             <div className="mt-6 space-y-3 border-t border-slate-200 pt-4">
               <h2 className="text-base">{t('asset.changeStatus')}</h2>
               <div className="flex flex-wrap items-end gap-3">
-                <select aria-label={t('common.status')} className="input !w-auto" value={newStatus} onChange={(e) => setNewStatus(e.target.value)}>
-                  {['Up Running', 'Broken', 'Replaced'].map((s) => <option key={s} value={s}>{t('status.' + s)}</option>)}
+                <select
+                  aria-label={t('common.status')}
+                  className="input !w-auto"
+                  value={newStatus}
+                  onChange={(e) => setNewStatus(e.target.value)}
+                >
+                  {['New', 'Up Running', 'Broken', 'Repaired', 'Replaced'].map((s) => (
+                    <option key={s} value={s}>
+                      {t('status.' + s)}
+                    </option>
+                  ))}
                 </select>
                 {newStatus === 'Replaced' && (
-                  <select aria-label={t('asset.replacement')} className="input !w-auto" value={replacementId} onChange={(e) => setReplacementId(e.target.value)}>
+                  <select
+                    aria-label={t('asset.replacement')}
+                    className="input !w-auto"
+                    value={replacementId}
+                    onChange={(e) => setReplacementId(e.target.value)}
+                  >
                     <option value="">{t('asset.selectReplacement')}</option>
-                    {candidates.map((c) => <option key={c.id} value={c.id}>{c.asset_code} ({c.workstation_code})</option>)}
+                    {candidates.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.asset_code} [{c.status}] ({c.workstation_code || c.location_name})
+                      </option>
+                    ))}
                   </select>
                 )}
-                <button className="btn-primary" onClick={changeStatus} disabled={newStatus === asset.status || (newStatus === 'Replaced' && !replacementId)}>
+                <button
+                  className="btn-primary"
+                  onClick={changeStatus}
+                  disabled={newStatus === asset.status || (newStatus === 'Replaced' && !replacementId)}
+                >
                   {t('common.save')}
                 </button>
               </div>
@@ -213,6 +415,67 @@ export default function AssetDetail() {
           )}
         </div>
       </div>
+
+      {/* Workstation Bundle / Peripherals Section */}
+      {asset.peripherals && asset.peripherals.length > 0 && (
+        <div className="card space-y-4 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold">{t('asset.bundle')}</h2>
+              <p className="text-xs text-slate-500">{t('asset.bundleDesc')}</p>
+            </div>
+            <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+              {asset.workstation_code} · {asset.location_name}
+            </span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {asset.peripherals.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white/70 p-4 shadow-sm transition hover:shadow-md"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      {t('types.' + p.asset_type)}
+                    </span>
+                    <StatusBadge status={p.status} />
+                  </div>
+                  <Link
+                    to={`/assets/${p.id}`}
+                    className="mt-1 block font-mono text-base font-bold text-indigo-600 hover:underline"
+                  >
+                    {p.asset_code}
+                  </Link>
+                  <div className="mt-0.5 font-mono text-xs text-slate-500">{p.serial_number}</div>
+                  {p.open_tickets_count > 0 && (
+                    <div className="mt-2 inline-flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                      ⚠ {p.open_tickets_count} ticket open
+                    </div>
+                  )}
+                </div>
+                {staff && (
+                  <div className="mt-4 flex flex-col gap-1.5 border-t border-slate-100 pt-3">
+                    <button
+                      className="btn-danger !py-1 !text-xs w-full"
+                      onClick={() => setTicketModalAsset(p)}
+                    >
+                      {t('asset.quickTicket')}
+                    </button>
+                    <button
+                      className="btn-ghost !py-1 !text-xs w-full border border-slate-200"
+                      onClick={() => setReplaceModalAsset(p)}
+                      disabled={p.status === 'Replaced'}
+                    >
+                      {t('asset.quickReplace')}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="card space-y-4 p-6">
@@ -223,13 +486,21 @@ export default function AssetDetail() {
                 <textarea className="input" rows={2} required value={notes} onChange={(e) => setNotes(e.target.value)} />
               </Field>
               <Field label={t('asset.attachments')}>
-                <input type="file" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" className="input" onChange={(e) => setFiles([...e.target.files])} />
+                <input
+                  type="file"
+                  multiple
+                  accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                  className="input"
+                  onChange={(e) => setFiles([...e.target.files])}
+                />
               </Field>
               <button className="btn-danger">{t('asset.openTicket')}</button>
             </form>
           )}
           {asset.tickets.length === 0 && <p className="text-sm text-slate-400">{t('asset.noTickets')}</p>}
-          {asset.tickets.map((tk) => <TicketCard key={tk.id} ticket={tk} canEdit={staff} onChanged={load} />)}
+          {asset.tickets.map((tk) => (
+            <TicketCard key={tk.id} ticket={tk} canEdit={staff} onChanged={load} />
+          ))}
         </div>
 
         <div className="card p-6">
@@ -240,13 +511,31 @@ export default function AssetDetail() {
                 <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600" />
                 <div className="text-sm font-semibold">{t(`asset.events.${h.event}`)}</div>
                 {h.detail && <div className="text-sm text-slate-600">{h.detail}</div>}
-                <div className="text-xs text-slate-400">{fmtDate(h.created_at)} · {h.user_name || '-'}</div>
+                <div className="text-xs text-slate-400">
+                  {fmtDate(h.created_at)} · {h.user_name || '-'}
+                </div>
               </li>
             ))}
             {asset.history.length === 0 && <p className="text-sm text-slate-400">{t('asset.noHistory')}</p>}
           </ol>
         </div>
       </div>
+
+      {ticketModalAsset && (
+        <QuickTicketModal
+          targetAsset={ticketModalAsset}
+          onClose={() => setTicketModalAsset(null)}
+          onSaved={load}
+        />
+      )}
+
+      {replaceModalAsset && (
+        <QuickReplaceModal
+          targetAsset={replaceModalAsset}
+          onClose={() => setReplaceModalAsset(null)}
+          onSaved={load}
+        />
+      )}
     </div>
   );
 }

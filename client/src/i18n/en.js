@@ -40,7 +40,19 @@ export default {
     resolve: 'Resolve ticket', restoreUp: 'Set asset back to Up Running', ticketOpened: 'Ticket opened',
     statusUpdated: 'Status updated', noTickets: 'No tickets', noHistory: 'No history', openStatus: 'Open',
     resolved: 'Resolved', addFiles: 'Add files', update: 'Update', fileTooBig: 'File exceeds 10 MB',
-    fileType: 'Only PNG, JPG and JPEG files are allowed', events: {
+    fileType: 'Only PNG, JPG and JPEG files are allowed',
+    bundle: 'Workstation Devices & Peripherals',
+    bundleDesc: 'Peripherals connected to this workstation unit',
+    noPeripherals: 'No other devices attached to this workstation',
+    quickTicket: '+ Ticket / Issue Notes',
+    quickReplace: '⇄ Replace Device',
+    openTicketFor: 'Open repair ticket for {code}',
+    replaceDeviceFor: 'Replace {code}',
+    selectReplacementPrompt: 'Select replacement device from storage or inventory',
+    noCandidates: 'No available replacement assets found for this type',
+    viewDetails: 'View details',
+    inStorage: 'In Storage',
+    events: {
       CREATED: 'Created', MOVED: 'Moved', SERIAL_CHANGED: 'Serial changed', STATUS_CHANGED: 'Status changed',
       TICKET_OPENED: 'Ticket opened', TICKET_RESOLVED: 'Ticket resolved',
     },
@@ -57,6 +69,7 @@ export default {
     waiting: 'Waiting for scan...', readOnly: 'This session is completed', newSession: 'New session',
     sessions: 'Audit sessions', open: 'Open', startedBy: 'Started by', time: 'Time', result: 'Result',
     viewOnlyUser: 'Scanning requires a technician or administrator', selectLocation: 'Select floor',
+    bundleTitle: 'Attached Workstation Devices',
     results: { MATCHED: 'MATCHED', UNKNOWN: 'UNKNOWN', MISMATCH_LOC: 'MISMATCH LOC', DUPLICATE: 'DUPLICATE', MISSING: 'MISSING' },
     messages: {
       MATCHED: 'Asset found at the right location', UNKNOWN: 'Asset is not in the database',
@@ -68,6 +81,6 @@ export default {
     title: 'User Management', newUser: 'New user', editUser: 'Edit user', newPassword: 'New password (leave blank to keep)',
     roles: { ADMIN: 'Administrator', TECHNICIAN: 'IT Support Technician', USER: 'User (read-only)' },
   },
-  status: { 'Up Running': 'Up Running', Broken: 'Broken', Replaced: 'Replaced', Open: 'Open', Resolved: 'Resolved' },
+  status: { New: 'New', 'Up Running': 'Up Running', Broken: 'Broken', Repaired: 'Repaired', Replaced: 'Replaced', Open: 'Open', Resolved: 'Resolved' },
   types: { CPU: 'CPU', MONITOR: 'Monitor', KEYBOARD: 'Keyboard', MOUSE: 'Mouse', HEADSET: 'Headset' },
 };

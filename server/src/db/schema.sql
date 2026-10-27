@@ -33,13 +33,15 @@ CREATE TABLE IF NOT EXISTS assets (
   asset_type TEXT NOT NULL CHECK (asset_type IN ('CPU', 'MONITOR', 'KEYBOARD', 'MOUSE', 'HEADSET')),
   seq INT NOT NULL,
   serial_number TEXT NOT NULL UNIQUE,
-  workstation_id INT NOT NULL REFERENCES workstations(id),
-  status TEXT NOT NULL DEFAULT 'Up Running' CHECK (status IN ('Up Running', 'Broken', 'Replaced')),
+  location_id INT NOT NULL REFERENCES locations(id),
+  workstation_id INT REFERENCES workstations(id),
+  status TEXT NOT NULL DEFAULT 'Up Running' CHECK (status IN ('New', 'Up Running', 'Broken', 'Repaired', 'Replaced')),
   replaced_by_id INT REFERENCES assets(id),
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (status <> 'Replaced' OR replaced_by_id IS NOT NULL)
 );
+CREATE INDEX IF NOT EXISTS idx_assets_loc ON assets(location_id);
 CREATE INDEX IF NOT EXISTS idx_assets_ws ON assets(workstation_id);
 
 CREATE TABLE IF NOT EXISTS asset_history (

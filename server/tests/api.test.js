@@ -58,11 +58,39 @@ d('API', () => {
     await request(app).get(`/api/assets/${created.body.id}`).set(auth('admin')).expect(404);
   });
 
-  it('requires a same-type replacement for status Replaced', async () => {
+  it('requires a same-type replacement for status Replaced and swaps workstation with storage', async () => {
     const list = await request(app).get('/api/assets?type=MONITOR').set(auth('admin'));
     const [a, b] = list.body;
     await request(app).patch(`/api/assets/${a.id}/status`).set(auth('tech')).send({ status: 'Replaced' }).expect(400);
     await request(app).patch(`/api/assets/${a.id}/status`).set(auth('tech')).send({ status: 'Replaced', replaced_by_id: b.id }).expect(200);
+
+    // Old asset moved to storage, new asset moved to workstation
+    const oldRow = (await db.query('SELECT * FROM assets WHERE id=$1', [a.id])).rows[0];
+    const newRow = (await db.query('SELECT * FROM assets WHERE id=$1', [b.id])).rows[0];
+    expect(oldRow.status).toBe('Replaced');
+    expect(oldRow.workstation_id).toBeNull();
+    expect(newRow.status).toBe('Up Running');
+    expect(newRow.workstation_id).toBe(a.workstation_id);
+  });
+
+  it('returns bundled workstation peripherals on asset detail', async () => {
+    const cpu = (await request(app).get('/api/assets?type=CPU').set(auth('admin'))).body[0];
+    const res = await request(app).get(`/api/assets/${cpu.id}`).set(auth('admin')).expect(200);
+    expect(Array.isArray(res.body.peripherals)).toBe(true);
+    expect(res.body.peripherals.length).toBeGreaterThan(0);
+    expect(res.body.peripherals.every((p) => p.id !== cpu.id)).toBe(true);
+  });
+
+  it('allows creating assets in storage with status New or Repaired without a workstation', async () => {
+    const storageLoc = (await db.query("SELECT id FROM locations WHERE code='STORAGE'")).rows[0];
+    const created = await request(app)
+      .post('/api/assets')
+      .set(auth('admin'))
+      .send({ asset_type: 'HEADSET', serial_number: 'NEW-HD-99', location_id: storageLoc.id, status: 'New' })
+      .expect(201);
+    const row = (await db.query('SELECT * FROM assets WHERE id=$1', [created.body.id])).rows[0];
+    expect(row.status).toBe('New');
+    expect(row.workstation_id).toBeNull();
   });
 
   it('classifies scans and computes MISSING on close', async () => {

@@ -38,6 +38,11 @@ async function seed({ force = false } = {}) {
     ids[username] = r.rows[0].id;
   }
 
+  const storageLoc = await db.query(
+    "INSERT INTO locations (code, name) VALUES ('STORAGE', 'In Storage') RETURNING id"
+  );
+  const storageId = storageLoc.rows[0].id;
+
   const seqs = Object.fromEntries(TYPE_KEYS.map((t) => [t, 0]));
   let brokenAssetId = null;
   for (const floor of FLOORS) {
@@ -55,9 +60,9 @@ async function seed({ force = false } = {}) {
         if ((floor.missing[wsCode] || []).includes(type)) continue;
         const seq = ++seqs[type];
         const a = await db.query(
-          `INSERT INTO assets (asset_code, asset_type, seq, serial_number, workstation_id)
-           VALUES ($1,$2,$3,$4,$5) RETURNING id`,
-          [formatAssetCode(type, seq), type, seq, `${SERIAL_PREFIX[type]}${floor.no}${n}${String(seq).padStart(4, '0')}`, ws.rows[0].id]
+          `INSERT INTO assets (asset_code, asset_type, seq, serial_number, location_id, workstation_id, status)
+           VALUES ($1,$2,$3,$4,$5,$6,'Up Running') RETURNING id`,
+          [formatAssetCode(type, seq), type, seq, `${SERIAL_PREFIX[type]}${floor.no}${n}${String(seq).padStart(4, '0')}`, loc.rows[0].id, ws.rows[0].id]
         );
         await db.query(
           "INSERT INTO asset_history (asset_id, event, detail, user_id) VALUES ($1,'CREATED',$2,$3)",
@@ -66,6 +71,25 @@ async function seed({ force = false } = {}) {
         if (floor.no === 3 && n === 2 && type === 'MONITOR') brokenAssetId = a.rows[0].id;
       }
     }
+  }
+
+  // Seed spare assets in Storage (unassigned to workstations)
+  const spares = [
+    { type: 'MONITOR', status: 'New', serial: 'SPARE-MD-0001' },
+    { type: 'KEYBOARD', status: 'Repaired', serial: 'SPARE-KB-0001' },
+    { type: 'MOUSE', status: 'Broken', serial: 'SPARE-MO-0001' },
+  ];
+  for (const sp of spares) {
+    const seq = ++seqs[sp.type];
+    const a = await db.query(
+      `INSERT INTO assets (asset_code, asset_type, seq, serial_number, location_id, workstation_id, status)
+       VALUES ($1,$2,$3,$4,$5,NULL,$6) RETURNING id`,
+      [formatAssetCode(sp.type, seq), sp.type, seq, sp.serial, storageId, sp.status]
+    );
+    await db.query(
+      "INSERT INTO asset_history (asset_id, event, detail, user_id) VALUES ($1,'CREATED',$2,$3)",
+      [a.rows[0].id, `Registered in storage as ${sp.status}`, ids.admin]
+    );
   }
 
   // One broken monitor with an open repair ticket

@@ -33,8 +33,10 @@ export default function Dashboard() {
   const maxType = data ? Math.max(1, ...data.by_type.map((x) => x.count)) : 1;
   const status = data
     ? [
+        ['New', data.new || 0, 'from-blue-400 to-indigo-500'],
         ['Up Running', data.up_running, 'from-emerald-400 to-teal-500'],
         ['Broken', data.broken, 'from-rose-400 to-red-500'],
+        ['Repaired', data.repaired || 0, 'from-teal-400 to-emerald-500'],
         ['Replaced', data.replaced, 'from-slate-300 to-slate-500'],
       ]
     : [];

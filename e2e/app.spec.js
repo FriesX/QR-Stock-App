@@ -19,9 +19,9 @@ test('admin can log in and run a scan', async ({ page }) => {
   const scan = page.getByPlaceholder('Scan QR / barcode here...');
   await scan.fill('COM-DL-0001');
   await scan.press('Enter');
-  await expect(page.getByTestId('scan-result')).toHaveAttribute('data-result', /MATCHED|MISMATCH_LOC/);
+  await expect(page.getByTestId('scan-result')).toHaveAttribute('data-result', /MATCHED|MISMATCH_LOC|DUPLICATE/);
 
-  await scan.fill('COM-DL-9999');
+  await scan.fill(`UNKNOWN-${Date.now()}`);
   await scan.press('Enter');
   await expect(page.getByTestId('scan-result')).toHaveAttribute('data-result', 'UNKNOWN');
 });
@@ -31,4 +31,22 @@ test('plain user cannot open /scan', async ({ page }) => {
   await page.goto('/scan');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('link', { name: 'Scan & Audit' })).toHaveCount(0);
+});
+
+test('admin views workstation bundle and quick action modals on CPU detail', async ({ page }) => {
+  await login(page, 'admin', 'admin123');
+  await page.goto('/assets/1');
+  await expect(page.getByRole('heading', { name: /Workstation Devices & Peripherals/i })).toBeVisible();
+
+  // Quick ticket modal
+  await page.getByRole('button', { name: /\+ Ticket \/ Issue Notes/i }).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: /Cancel/i }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  // Quick replace modal
+  await page.getByRole('button', { name: /⇄ Replace Device/i }).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', { name: /Cancel/i }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });

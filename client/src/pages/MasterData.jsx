@@ -251,17 +251,37 @@ function AssetForm({ asset, onClose, onSaved }) {
   const [workstations] = useLoad('/workstations');
   const [f, setF] = useState(
     asset
-      ? { serial_number: asset.serial_number, workstation_id: asset.workstation_id }
-      : { asset_type: 'CPU', serial_number: '', workstation_id: '', asset_code: '' }
+      ? {
+          serial_number: asset.serial_number,
+          location_id: asset.location_id ? String(asset.location_id) : '',
+          workstation_id: asset.workstation_id ? String(asset.workstation_id) : '',
+          status: asset.status || 'Up Running',
+        }
+      : {
+          asset_type: 'CPU',
+          serial_number: '',
+          location_id: '',
+          workstation_id: '',
+          asset_code: '',
+          status: 'Up Running',
+        }
   );
-  const [locId, setLocId] = useState(asset ? String(asset.location_id) : '');
-  const wsOptions = (workstations || []).filter((w) => !locId || String(w.location_id) === locId);
+
+  const locId = f.location_id;
+  const selectedLocation = (locations || []).find((l) => String(l.id) === String(locId));
+  const isStorage = selectedLocation?.code === 'STORAGE';
+  const wsOptions = (workstations || []).filter((w) => !locId || String(w.location_id) === String(locId));
 
   const submit = async (e) => {
     e.preventDefault();
     try {
-      if (asset) await api.put(`/assets/${asset.id}`, f);
-      else await api.post('/assets', f);
+      const payload = {
+        ...f,
+        location_id: f.location_id ? Number(f.location_id) : undefined,
+        workstation_id: f.workstation_id ? Number(f.workstation_id) : null,
+      };
+      if (asset) await api.put(`/assets/${asset.id}`, payload);
+      else await api.post('/assets', payload);
       toast(t('common.saved'));
       onSaved();
     } catch (err) {
@@ -280,15 +300,36 @@ function AssetForm({ asset, onClose, onSaved }) {
           </Field>
         )}
         <Field label={t('common.location')}>
-          <select className="input" value={locId} onChange={(e) => { setLocId(e.target.value); setF({ ...f, workstation_id: '' }); }}>
-            <option value="">{t('common.all')}</option>
-            {(locations || []).map((l) => <option key={l.id} value={l.id}>{l.code}</option>)}
+          <select
+            className="input"
+            required
+            value={f.location_id}
+            onChange={(e) => setF({ ...f, location_id: e.target.value, workstation_id: '' })}
+          >
+            <option value="">-- Pilih Lokasi --</option>
+            {(locations || []).map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.code} – {l.name}
+              </option>
+            ))}
           </select>
         </Field>
-        <Field label={t('common.workstation')}>
-          <select className="input" required value={f.workstation_id} onChange={(e) => setF({ ...f, workstation_id: e.target.value })}>
-            <option value="" disabled />
+        <Field label={`${t('common.workstation')} (${isStorage ? t('asset.inStorage') : t('common.optional')})`}>
+          <select
+            className="input"
+            disabled={isStorage}
+            value={f.workstation_id}
+            onChange={(e) => setF({ ...f, workstation_id: e.target.value })}
+          >
+            <option value="">{isStorage ? `-- ${t('asset.inStorage')} --` : `-- Tanpa Workstation / Gudang --`}</option>
             {wsOptions.map((w) => <option key={w.id} value={w.id}>{w.code}</option>)}
+          </select>
+        </Field>
+        <Field label={t('common.status')}>
+          <select className="input" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
+            {['New', 'Up Running', 'Broken', 'Repaired', 'Replaced'].map((s) => (
+              <option key={s} value={s}>{t('status.' + s)}</option>
+            ))}
           </select>
         </Field>
         <Field label={t('common.serial')}>
@@ -402,7 +443,7 @@ function AssetsTab({ isAdmin }) {
         </select>
         <select aria-label={t('common.status')} className="input !w-auto" value={filters.status} onChange={set('status')}>
           <option value="">{t('common.status')}: {t('common.all')}</option>
-          {['Up Running', 'Broken', 'Replaced'].map((x) => <option key={x} value={x}>{t('status.' + x)}</option>)}
+          {['New', 'Up Running', 'Broken', 'Repaired', 'Replaced'].map((x) => <option key={x} value={x}>{t('status.' + x)}</option>)}
         </select>
         {isAdmin && (
           <div className="ml-auto flex gap-2">
@@ -435,7 +476,7 @@ function AssetsTab({ isAdmin }) {
                     </td>
                     <td className="td">{t('types.' + a.asset_type)}</td>
                     <td className="td font-mono text-xs">{a.serial_number}</td>
-                    <td className="td">{a.workstation_code}</td>
+                    <td className="td">{a.workstation_code || <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-500 font-medium">{a.location_code}</span>}</td>
                     <td className="td"><StatusBadge status={a.status} /></td>
                     <td className="td space-x-2 text-right">
                       {isAdmin && (

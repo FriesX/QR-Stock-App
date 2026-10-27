@@ -1,8 +1,10 @@
 import { useI18n } from '../i18n';
 
 const STYLES = {
+  New: 'bg-blue-100 text-blue-700 ring-blue-200',
   'Up Running': 'bg-emerald-100 text-emerald-700 ring-emerald-200',
   Broken: 'bg-rose-100 text-rose-700 ring-rose-200',
+  Repaired: 'bg-teal-100 text-teal-700 ring-teal-200',
   Replaced: 'bg-slate-200 text-slate-700 ring-slate-300',
   Open: 'bg-amber-100 text-amber-700 ring-amber-200',
   Resolved: 'bg-emerald-100 text-emerald-700 ring-emerald-200',

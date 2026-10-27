@@ -40,7 +40,19 @@ export default {
     resolve: 'Selesaikan tiket', restoreUp: 'Kembalikan aset ke Berjalan', ticketOpened: 'Tiket dibuka',
     statusUpdated: 'Status diperbarui', noTickets: 'Tidak ada tiket', noHistory: 'Tidak ada riwayat', openStatus: 'Terbuka',
     resolved: 'Selesai', addFiles: 'Tambah berkas', update: 'Perbarui', fileTooBig: 'Berkas melebihi 10 MB',
-    fileType: 'Hanya berkas PNG, JPG, dan JPEG yang diizinkan', events: {
+    fileType: 'Hanya berkas PNG, JPG, dan JPEG yang diizinkan',
+    bundle: 'Perangkat & Periferal Terhubung',
+    bundleDesc: 'Periferal pendukung yang terpasang pada unit workstation ini',
+    noPeripherals: 'Tidak ada perangkat pendukung lain di workstation ini',
+    quickTicket: '+ Tiket / Catatan Masalah',
+    quickReplace: '⇄ Ganti Perangkat',
+    openTicketFor: 'Buka tiket perbaikan untuk {code}',
+    replaceDeviceFor: 'Ganti perangkat {code}',
+    selectReplacementPrompt: 'Pilih unit pengganti dari stok gudang atau inventaris',
+    noCandidates: 'Tidak ditemukan aset pengganti yang tersedia untuk tipe ini',
+    viewDetails: 'Lihat detail',
+    inStorage: 'Di Gudang (Storage)',
+    events: {
       CREATED: 'Dibuat', MOVED: 'Dipindahkan', SERIAL_CHANGED: 'Nomor seri diubah', STATUS_CHANGED: 'Status diubah',
       TICKET_OPENED: 'Tiket dibuka', TICKET_RESOLVED: 'Tiket selesai',
     },
@@ -57,6 +69,7 @@ export default {
     waiting: 'Menunggu scan...', readOnly: 'Sesi ini sudah selesai', newSession: 'Sesi baru',
     sessions: 'Sesi audit', open: 'Buka', startedBy: 'Dimulai oleh', time: 'Waktu', result: 'Hasil',
     viewOnlyUser: 'Scan membutuhkan teknisi atau administrator', selectLocation: 'Pilih lantai',
+    bundleTitle: 'Perangkat Workstation Terkait',
     results: { MATCHED: 'COCOK', UNKNOWN: 'TIDAK DIKENAL', MISMATCH_LOC: 'LOKASI BEDA', DUPLICATE: 'DUPLIKAT', MISSING: 'HILANG' },
     messages: {
       MATCHED: 'Aset ditemukan di lokasi yang benar', UNKNOWN: 'Aset tidak ada di database',
@@ -68,6 +81,6 @@ export default {
     title: 'Manajemen Pengguna', newUser: 'Pengguna baru', editUser: 'Ubah pengguna', newPassword: 'Kata sandi baru (kosongkan jika tidak diubah)',
     roles: { ADMIN: 'Administrator', TECHNICIAN: 'Teknisi IT Support', USER: 'User (hanya-baca)' },
   },
-  status: { 'Up Running': 'Berjalan', Broken: 'Rusak', Replaced: 'Diganti', Open: 'Terbuka', Resolved: 'Selesai' },
+  status: { New: 'Baru', 'Up Running': 'Berjalan', Broken: 'Rusak', Repaired: 'Telah Diperbaiki', Replaced: 'Diganti', Open: 'Terbuka', Resolved: 'Selesai' },
   types: { CPU: 'CPU', MONITOR: 'Monitor', KEYBOARD: 'Keyboard', MOUSE: 'Mouse', HEADSET: 'Headset' },
 };

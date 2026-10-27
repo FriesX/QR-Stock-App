@@ -72,7 +72,7 @@ router.delete(
       if (!loc.rowCount) return false;
       await c.query(
         `UPDATE assets SET is_active=FALSE, asset_code=asset_code||$1, serial_number=serial_number||$1
-         WHERE is_active AND workstation_id IN (SELECT id FROM workstations WHERE location_id=$2)`,
+         WHERE is_active AND (location_id=$2 OR workstation_id IN (SELECT id FROM workstations WHERE location_id=$2))`,
         [sfx, req.params.id]
       );
       await c.query(

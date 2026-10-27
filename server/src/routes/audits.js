@@ -27,8 +27,8 @@ async function getSession(id) {
 const expectedCount = async (locationId) =>
   (
     await db.query(
-      `SELECT COUNT(*)::int AS n FROM assets a JOIN workstations w ON w.id=a.workstation_id
-       WHERE a.is_active AND w.location_id=$1`,
+      `SELECT COUNT(*)::int AS n FROM assets a
+       WHERE a.is_active AND a.location_id=$1`,
       [locationId]
     )
   ).rows[0].n;
@@ -61,7 +61,7 @@ router.post(
       "SELECT id FROM audit_sessions WHERE location_id=$1 AND status='In Progress'",
       [location_id]
     );
-    if (open.rows[0]) throw conflict('There is already an audit in progress for this location');
+    if (open.rows[0]) return res.status(200).json(open.rows[0]);
     const { rows } = await db.query(
       'INSERT INTO audit_sessions (location_id, started_by) VALUES ($1,$2) RETURNING id',
       [location_id, req.user.id]
@@ -107,13 +107,22 @@ router.post(
       // serialise scans of the same session so DUPLICATE detection is race-free
       await c.query('SELECT id FROM audit_sessions WHERE id=$1 FOR UPDATE', [session.id]);
       const a = await c.query(
-        `SELECT a.id, a.asset_code, a.asset_type, a.serial_number, a.status, w.location_id,
-           w.code AS workstation_code, l.code AS location_code
-         FROM assets a JOIN workstations w ON w.id=a.workstation_id JOIN locations l ON l.id=w.location_id
+        `SELECT a.id, a.asset_code, a.asset_type, a.serial_number, a.status, a.workstation_id,
+           a.location_id, w.code AS workstation_code, l.code AS location_code
+         FROM assets a JOIN locations l ON l.id=a.location_id LEFT JOIN workstations w ON w.id=a.workstation_id
          WHERE a.asset_code=$1 AND a.is_active`,
         [code]
       );
       const asset = a.rows[0] || null;
+      let bundle = [];
+      if (asset && asset.workstation_id) {
+        const b = await c.query(
+          `SELECT id, asset_code, asset_type, status, serial_number
+           FROM assets WHERE workstation_id=$1 AND is_active ORDER BY asset_type, asset_code`,
+          [asset.workstation_id]
+        );
+        bundle = b.rows;
+      }
       const prior = await c.query(
         "SELECT 1 FROM audit_scans WHERE session_id=$1 AND scanned_code=$2 AND result <> 'DUPLICATE' AND result <> 'MISSING' LIMIT 1",
         [session.id, code]
@@ -124,10 +133,11 @@ router.post(
          VALUES ($1,$2,$3,$4,$5) RETURNING id, scanned_at`,
         [session.id, code, asset ? asset.id : null, outcome, req.user.id]
       );
-      return { result: outcome, scan: ins.rows[0], asset };
+      return { result: outcome, scan: ins.rows[0], asset, bundle };
     });
     res.json({
       ...result,
+      bundle: result.bundle || [],
       asset: result.asset && { ...result.asset, type_name: ASSET_TYPES[result.asset.asset_type].name },
     });
   })
@@ -144,8 +154,8 @@ router.post(
       const ins = await c.query(
         `INSERT INTO audit_scans (session_id, scanned_code, asset_id, result, scanned_by)
          SELECT $1::int, a.asset_code, a.id, 'MISSING', $2::int
-         FROM assets a JOIN workstations w ON w.id=a.workstation_id
-         WHERE a.is_active AND w.location_id=$3
+         FROM assets a
+         WHERE a.is_active AND a.location_id=$3
            AND NOT EXISTS (SELECT 1 FROM audit_scans s WHERE s.session_id=$1 AND s.asset_id=a.id AND s.result='MATCHED')`,
         [session.id, req.user.id, session.location_id]
       );
@@ -169,7 +179,8 @@ router.get(
       `SELECT sc.scanned_code, sc.result, sc.scanned_at, a.asset_type, a.serial_number,
          w.code AS workstation_code, l.code AS asset_location_code, u.full_name AS scanned_by_name
        FROM audit_scans sc LEFT JOIN assets a ON a.id=sc.asset_id
-       LEFT JOIN workstations w ON w.id=a.workstation_id LEFT JOIN locations l ON l.id=w.location_id
+       LEFT JOIN locations l ON l.id=a.location_id
+       LEFT JOIN workstations w ON w.id=a.workstation_id
        LEFT JOIN users u ON u.id=sc.scanned_by
        WHERE sc.session_id=$1 ORDER BY sc.result, sc.scanned_code`,
       [session.id]
