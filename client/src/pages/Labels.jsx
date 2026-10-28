@@ -3,11 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { api } from '../api';
 import { useI18n } from '../i18n';
 import { TableSkeleton } from '../components/ui';
-import {
-  IconPrint,
-  IconSearch,
-  IconQrCode,
-} from '../components/Icons';
+import { IconPrint, IconSearch, IconQrCode } from '../components/Icons';
 
 const TYPES = ['CPU', 'MONITOR', 'KEYBOARD', 'MOUSE', 'HEADSET'];
 
@@ -77,10 +73,7 @@ export default function Labels() {
     setSelected(s);
   };
 
-  const chosen = useMemo(
-    () => (rows || []).filter((r) => selected.has(r.id)),
-    [rows, selected]
-  );
+  const chosen = useMemo(() => (rows || []).filter((r) => selected.has(r.id)), [rows, selected]);
 
   const printOnly = (asset) => {
     setSelected(new Set([asset.id]));
@@ -110,9 +103,9 @@ export default function Labels() {
         </button>
       </div>
 
-      <div className="no-print grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 print:block">
         {/* Asset Selection Table */}
-        <div className="card overflow-hidden">
+        <div className="no-print card overflow-hidden">
           <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 p-4 bg-slate-50/50">
             <div className="relative min-w-[160px] flex-1">
               <input
@@ -129,7 +122,9 @@ export default function Labels() {
               value={filters.location_id}
               onChange={set('location_id')}
             >
-              <option value="">{t('common.location')}: {t('common.all')}</option>
+              <option value="">
+                {t('common.location')}: {t('common.all')}
+              </option>
               {locations.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.code}
@@ -142,7 +137,9 @@ export default function Labels() {
               value={filters.type}
               onChange={set('type')}
             >
-              <option value="">{t('common.type')}: {t('common.all')}</option>
+              <option value="">
+                {t('common.type')}: {t('common.all')}
+              </option>
               {TYPES.map((x) => (
                 <option key={x} value={x}>
                   {t('types.' + x)}
@@ -186,8 +183,12 @@ export default function Labels() {
                         />
                       </td>
                       <td className="td font-mono font-semibold text-slate-900">{a.asset_code}</td>
-                      <td className="td font-medium text-slate-700">{t('types.' + a.asset_type)}</td>
-                      <td className="td font-mono text-xs text-slate-600">{a.workstation_code || '-'}</td>
+                      <td className="td font-medium text-slate-700">
+                        {t('types.' + a.asset_type)}
+                      </td>
+                      <td className="td font-mono text-xs text-slate-600">
+                        {a.workstation_code || '-'}
+                      </td>
                       <td className="td text-right">
                         <button
                           type="button"
@@ -213,7 +214,10 @@ export default function Labels() {
         </div>
 
         {/* Live Label Sheet Preview */}
-        <div id="print-area" className="card p-6 flex flex-col justify-between">
+        <div
+          id="print-area"
+          className="card p-6 flex flex-col justify-between print:border-none print:shadow-none print:p-0 print:bg-transparent print:w-full"
+        >
           <div>
             <div className="no-print flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
               <h2>{t('labels.preview')}</h2>
@@ -228,7 +232,7 @@ export default function Labels() {
                 <p className="text-xs max-w-xs">{t('labels.selectHint')}</p>
               </div>
             ) : (
-              <div className="flex flex-wrap gap-4 overflow-y-auto max-h-[500px] p-2 print:p-0 print:gap-2">
+              <div className="flex flex-wrap gap-4 overflow-y-auto max-h-[500px] p-2 print:p-0 print:m-0 print:max-h-none print:overflow-visible print:gap-3">
                 {chosen.map((a) => (
                   <AssetLabel key={a.id} asset={a} />
                 ))}

@@ -1,6 +1,6 @@
 {
   "name": "qr-stock-app",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "QR Stock App - IT asset tracking & stock opname via QR scanning",
   "scripts": {

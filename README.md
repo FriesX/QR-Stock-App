@@ -237,6 +237,12 @@ QR-Stock-App/
 
 ## 📝 Changelog
 
+### v1.0.2 (Patch Update)
+
+- **Label Printing**: Fixed blank print preview bug where `#print-area` was wrapped in an outer `.no-print` container.
+- **Print Layout & Media Queries**: Refactored print CSS to support multi-page sticker layouts (`@page`, `print-color-adjust: exact`, `break-inside: avoid`), ensuring labels print with high contrast and natural page breaks across sticker sheets.
+- **Maintenance**: Bumped workspace, client, and server package versions to `1.0.2` with expanded unit test coverage for printable labels.
+
 ### v1.0.1 (Patch Update)
 
 - **Security & Auth**: Removed one-click demo account buttons (`admin`, `technician`, `user`) from the login interface to prevent unauthorized direct access.

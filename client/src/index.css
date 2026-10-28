@@ -102,30 +102,74 @@
 
 /* Print styling: show only the label sheet */
 @media print {
+  @page {
+    size: auto;
+    margin: 8mm;
+  }
+
+  html,
   body {
     background: #fff !important;
-  }
-  body * {
-    visibility: hidden !important;
-  }
-  #print-area,
-  #print-area * {
-    visibility: visible !important;
-  }
-  #print-area {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
+    color: #000 !important;
+    margin: 0 !important;
     padding: 0 !important;
-    box-shadow: none !important;
-    background: #fff !important;
+    height: auto !important;
+    min-height: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
+
+  /* Hide all UI components marked with .no-print */
   .no-print {
     display: none !important;
   }
+
+  /* Reset application containers to allow clean full-width print flow */
+  #root,
+  #root > div,
+  #root > div > div,
+  main {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    min-height: 0 !important;
+    height: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  #print-area {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  #print-area div {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   .qr-label {
-    break-inside: avoid;
+    display: inline-flex !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin: 3mm !important;
+    border: 2.5px solid #000 !important;
+    background: #fff !important;
+    color: #000 !important;
+    box-sizing: border-box !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
 

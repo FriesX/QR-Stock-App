@@ -6,6 +6,7 @@ import { AuthProvider, can } from '../AuthContext';
 import { StatusBadge } from '../components/Badges';
 import { parseCsv } from '../pages/MasterData';
 import { validateFiles } from '../pages/AssetDetail';
+import { AssetLabel } from '../pages/Labels';
 import App from '../App';
 
 describe('i18n', () => {
@@ -56,6 +57,23 @@ describe('components', () => {
       </I18nProvider>
     );
     expect(screen.getByText('Rusak')).toBeInTheDocument();
+  });
+
+  it('renders printable asset label card with code and details', () => {
+    const asset = {
+      asset_code: 'COM-DL-0001',
+      asset_type: 'CPU',
+      serial_number: 'SN-TEST-123',
+      workstation_code: 'WS-01',
+      location_code: 'FL-01',
+    };
+    render(
+      <I18nProvider initial="en">
+        <AssetLabel asset={asset} />
+      </I18nProvider>
+    );
+    expect(screen.getByText('COM-DL-0001')).toBeInTheDocument();
+    expect(screen.getByText(/SN-TEST-123/)).toBeInTheDocument();
   });
 });
 
