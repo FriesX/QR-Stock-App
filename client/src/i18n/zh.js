@@ -57,7 +57,6 @@ export default {
     title: 'QR Stock',
     subtitle: 'IT 资产追踪与二维码盘点系统',
     signIn: '登录',
-    demo: '演示账号',
     invalid: '用户名或密码无效',
   },
   dashboard: {
@@ -98,7 +97,8 @@ export default {
     incomplete: '缺件',
     assetsCount: '资产数量',
     importCsv: '导入 CSV',
-    importHint: 'CSV 表头：asset_type, serial_number, location_code, workstation_code, asset_code（可选）',
+    importHint:
+      'CSV 表头：asset_type, serial_number, location_code, workstation_code, asset_code（可选）',
     importDone: '成功导入 {created} 个资产，{errors} 条错误',
     downloadTemplate: '下载模板',
     editAsset: '编辑资产',

@@ -57,7 +57,6 @@ export default {
     title: 'QR Stock',
     subtitle: 'Pelacakan aset IT & stock opname',
     signIn: 'Masuk',
-    demo: 'Akun demo',
     invalid: 'Username atau password salah',
   },
   dashboard: {
@@ -98,7 +97,8 @@ export default {
     incomplete: 'Belum Lengkap',
     assetsCount: 'Aset',
     importCsv: 'Impor CSV',
-    importHint: 'Kolom CSV: asset_type, serial_number, location_code, workstation_code, asset_code (opsional)',
+    importHint:
+      'Kolom CSV: asset_type, serial_number, location_code, workstation_code, asset_code (opsional)',
     importDone: 'Berhasil mengimpor {created} aset, {errors} error',
     downloadTemplate: 'Template',
     editAsset: 'Ubah Aset',

@@ -27,12 +27,6 @@ export default function Login() {
     }
   };
 
-  const fillDemo = (u) => {
-    setUsername(u);
-    setPassword(u === 'admin' ? 'admin123' : u === 'technician' ? 'tech123' : 'user123');
-    setError('');
-  };
-
   return (
     <div className="grid min-h-screen place-items-center bg-slate-50 p-4">
       <div className="card w-full max-w-sm p-8 shadow-md border border-slate-200/90 animate-slideDown">
@@ -87,27 +81,8 @@ export default function Login() {
           </button>
         </form>
 
-        {/* Demo Fast Logins */}
-        <div className="mt-5 border-t border-slate-100 pt-4">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-2 text-center">
-            {t('login.demo')}
-          </span>
-          <div className="grid grid-cols-3 gap-1.5">
-            {['admin', 'technician', 'user'].map((u) => (
-              <button
-                key={u}
-                type="button"
-                onClick={() => fillDemo(u)}
-                className="btn-secondary !py-1 !px-2 font-mono text-[11px] truncate capitalize hover:border-brand-500 hover:text-brand-700"
-              >
-                {u}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* Language selector footer */}
-        <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+        <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
           <span>Language:</span>
           <select
             aria-label="Language"

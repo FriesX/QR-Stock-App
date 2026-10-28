@@ -57,7 +57,6 @@ export default {
     title: 'QR Stock',
     subtitle: 'IT asset tracking & stock opname',
     signIn: 'Sign in',
-    demo: 'Demo accounts',
     invalid: 'Invalid username or password',
   },
   dashboard: {
@@ -98,7 +97,8 @@ export default {
     incomplete: 'Incomplete',
     assetsCount: 'Assets',
     importCsv: 'Import CSV',
-    importHint: 'CSV columns: asset_type, serial_number, location_code, workstation_code, asset_code (optional)',
+    importHint:
+      'CSV columns: asset_type, serial_number, location_code, workstation_code, asset_code (optional)',
     importDone: 'Imported {created} assets, {errors} errors',
     downloadTemplate: 'Template',
     editAsset: 'Edit asset',
