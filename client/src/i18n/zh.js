@@ -12,6 +12,8 @@ export default {
     menu: '菜单',
     collapse: '折叠侧边栏',
     expand: '展开侧边栏',
+    lightMode: '切换至浅色模式',
+    darkMode: '切换至深色模式',
   },
   common: {
     save: '保存',
@@ -52,12 +54,16 @@ export default {
     view: '查看',
     rows: '行',
     page: '页',
+    language: '语言',
+    selectLocation: '选择位置',
+    noWorkstation: '无工位（库房 / 备用）',
   },
   login: {
     title: 'QR Stock',
     subtitle: 'IT 资产追踪与二维码盘点系统',
     signIn: '登录',
     invalid: '用户名或密码无效',
+    securityNote: '仅限授权人员登录，所有资产变更均记录在审计日志中。',
   },
   dashboard: {
     title: '资产概览仪表板',
@@ -111,6 +117,8 @@ export default {
     assetsFound: '个资产',
     cardView: '卡片视图',
     tableView: '表格视图',
+    emptyFiltered: '没有符合当前搜索或筛选条件的资产。',
+    searchHint: '按 / 快速搜索资产编号、序列号或工位',
   },
   asset: {
     identity: '资产信息',
@@ -148,6 +156,9 @@ export default {
     noCandidates: '暂无该类型的备用设备',
     viewDetails: '查看详情',
     inStorage: '库房在库',
+    issuePlaceholder: '请描述硬件故障或异常现象...',
+    resolutionPlaceholder: '请记录维修处理步骤...',
+    openTicketsCount: '{n} 个待处理工单',
     events: {
       CREATED: '创建',
       MOVED: '位置变动',
@@ -166,6 +177,7 @@ export default {
     preview: '标签预览',
     selectHint: '勾选资产以生成打印排版页',
     single: '单独打印',
+    clearSelection: '清空已选',
   },
   scan: {
     title: '扫码盘点',
@@ -194,6 +206,9 @@ export default {
     result: '结果',
     viewOnlyUser: '扫码盘点需要技术员或管理员权限',
     selectLocation: '选择盘点楼层/区域',
+    startHint: '选择楼层或库房区域以发起新的实物资产盘点批次。',
+    emptySessions: '暂无扫码盘点批次记录。',
+    devicesCount: '{n} 台设备',
     bundleTitle: '工位关联设备核验',
     cockpitTitle: '扫码盘点控制台',
     keyboardMode: '扫码枪 / 键盘模式',
@@ -223,6 +238,7 @@ export default {
     createdBy: '登记人',
     all: '全部',
     openOnly: '待处理',
+    emptyTickets: '当前筛选条件下暂无维修工单。',
   },
   users: {
     title: '用户管理',

@@ -12,6 +12,8 @@ export default {
     menu: 'Menu',
     collapse: 'Collapse sidebar',
     expand: 'Expand sidebar',
+    lightMode: 'Switch to light mode',
+    darkMode: 'Switch to dark mode',
   },
   common: {
     save: 'Save',
@@ -52,12 +54,16 @@ export default {
     view: 'View',
     rows: 'rows',
     page: 'Page',
+    language: 'Language',
+    selectLocation: 'Select location',
+    noWorkstation: 'No workstation (Storage / Spare)',
   },
   login: {
     title: 'QR Stock',
     subtitle: 'IT asset tracking & stock opname',
     signIn: 'Sign in',
     invalid: 'Invalid username or password',
+    securityNote: 'Authorized personnel only. All asset mutations are logged.',
   },
   dashboard: {
     title: 'Inventory Dashboard',
@@ -111,6 +117,8 @@ export default {
     assetsFound: 'assets',
     cardView: 'Cards',
     tableView: 'Table',
+    emptyFiltered: 'No assets match your active search or filter criteria.',
+    searchHint: 'Press / to search by ID, serial, or workstation',
   },
   asset: {
     identity: 'Identity',
@@ -148,6 +156,9 @@ export default {
     noCandidates: 'No available replacement assets found for this type',
     viewDetails: 'View details',
     inStorage: 'In Storage',
+    issuePlaceholder: 'Describe the hardware issue or symptom...',
+    resolutionPlaceholder: 'Record repair actions taken...',
+    openTicketsCount: '{n} open ticket(s)',
     events: {
       CREATED: 'Created',
       MOVED: 'Moved',
@@ -166,6 +177,7 @@ export default {
     preview: 'Label preview',
     selectHint: 'Tick assets to build the label sheet',
     single: 'Print single',
+    clearSelection: 'Clear selection',
   },
   scan: {
     title: 'Scan & Audit',
@@ -194,6 +206,9 @@ export default {
     result: 'Result',
     viewOnlyUser: 'Scanning requires a technician or administrator',
     selectLocation: 'Select floor / location',
+    startHint: 'Choose a floor or storage area to open a new physical stock opname session.',
+    emptySessions: 'No physical stock opname sessions have been recorded yet.',
+    devicesCount: '{n} devices',
     bundleTitle: 'Attached Workstation Devices',
     cockpitTitle: 'Audit Scanner Cockpit',
     keyboardMode: 'Scanner / Keyboard Mode',
@@ -223,6 +238,7 @@ export default {
     createdBy: 'Created by',
     all: 'All',
     openOnly: 'Open',
+    emptyTickets: 'No repair tickets match this filter.',
   },
   users: {
     title: 'User Management',

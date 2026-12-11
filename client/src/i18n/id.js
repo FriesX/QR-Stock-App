@@ -12,6 +12,8 @@ export default {
     menu: 'Menu',
     collapse: 'Sembunyikan sidebar',
     expand: 'Tampilkan sidebar',
+    lightMode: 'Beralih ke mode terang',
+    darkMode: 'Beralih ke mode gelap',
   },
   common: {
     save: 'Simpan',
@@ -52,12 +54,16 @@ export default {
     view: 'Lihat',
     rows: 'baris',
     page: 'Halaman',
+    language: 'Bahasa',
+    selectLocation: 'Pilih lokasi',
+    noWorkstation: 'Tanpa workstation (Gudang / Cadangan)',
   },
   login: {
     title: 'QR Stock',
     subtitle: 'Pelacakan aset IT & stock opname',
     signIn: 'Masuk',
     invalid: 'Username atau password salah',
+    securityNote: 'Khusus personel berwenang. Setiap perubahan aset tercatat di log audit.',
   },
   dashboard: {
     title: 'Dashboard Inventaris',
@@ -111,6 +117,8 @@ export default {
     assetsFound: 'aset',
     cardView: 'Kartu',
     tableView: 'Tabel',
+    emptyFiltered: 'Tidak ada aset yang sesuai dengan kriteria pencarian atau filter aktif.',
+    searchHint: 'Tekan / untuk mencari ID aset, nomor seri, atau workstation',
   },
   asset: {
     identity: 'Identitas',
@@ -148,6 +156,9 @@ export default {
     noCandidates: 'Tidak ditemukan aset pengganti yang tersedia untuk tipe ini',
     viewDetails: 'Lihat detail',
     inStorage: 'Di Gudang',
+    issuePlaceholder: 'Deskripsikan keluhan atau kerusakan perangkat...',
+    resolutionPlaceholder: 'Catat tindakan perbaikan yang dilakukan...',
+    openTicketsCount: '{n} tiket terbuka',
     events: {
       CREATED: 'Dibuat',
       MOVED: 'Dipindahkan',
@@ -166,6 +177,7 @@ export default {
     preview: 'Pratinjau label',
     selectHint: 'Centang aset untuk menyusun lembar cetak label',
     single: 'Cetak satu',
+    clearSelection: 'Hapus pilihan',
   },
   scan: {
     title: 'Scan & Audit',
@@ -194,6 +206,9 @@ export default {
     result: 'Hasil',
     viewOnlyUser: 'Memindai memerlukan hak akses teknisi atau administrator',
     selectLocation: 'Pilih lantai / lokasi',
+    startHint: 'Pilih lantai atau ruang penyimpanan untuk memulai sesi stock opname fisik baru.',
+    emptySessions: 'Belum ada sesi audit stock opname yang tercatat.',
+    devicesCount: '{n} perangkat',
     bundleTitle: 'Perangkat Terhubung di Workstation',
     cockpitTitle: 'Cockpit Pemindai Audit',
     keyboardMode: 'Mode Pemindai / Keyboard',
@@ -223,6 +238,7 @@ export default {
     createdBy: 'Dibuat oleh',
     all: 'Semua',
     openOnly: 'Terbuka',
+    emptyTickets: 'Tidak ada tiket perbaikan yang cocok dengan filter ini.',
   },
   users: {
     title: 'Manajemen Pengguna',
