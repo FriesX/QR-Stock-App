@@ -190,6 +190,8 @@ export default {
     camera: 'Use camera',
     stopCamera: 'Stop camera',
     closeSession: 'Close session',
+    deleteSession: 'Delete session',
+    deleteConfirm: 'Delete this audit session permanently? All scan logs in this session will be removed.',
     progress: 'Matched',
     expected: 'expected',
     closeConfirm: 'Close this session? Unscanned assets become MISSING.',

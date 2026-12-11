@@ -190,6 +190,8 @@ export default {
     camera: 'Gunakan kamera',
     stopCamera: 'Hentikan kamera',
     closeSession: 'Tutup sesi audit',
+    deleteSession: 'Hapus sesi',
+    deleteConfirm: 'Hapus sesi audit ini secara permanen? Semua log pemindaian di sesi ini akan ikut terhapus.',
     progress: 'Cocok',
     expected: 'diharapkan',
     closeConfirm: 'Tutup sesi ini? Aset yang belum terscan akan ditandai MISSING.',

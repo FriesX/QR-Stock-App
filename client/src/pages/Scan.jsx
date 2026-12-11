@@ -5,7 +5,7 @@ import { useAuth, can } from '../AuthContext';
 import { useI18n } from '../i18n';
 import { useToast } from '../components/Toast';
 import { TableSkeleton, fmtDate, EmptyState } from '../components/ui';
-import { IconScan, IconLocation, IconChevronRight } from '../components/Icons';
+import { IconScan, IconLocation, IconChevronRight, IconTrash } from '../components/Icons';
 
 export default function Scan() {
   const { t } = useI18n();
@@ -28,6 +28,17 @@ export default function Scan() {
     try {
       const { data } = await api.post('/audits', { location_id: locationId });
       navigate(`/scan/${data.id}`);
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  };
+
+  const remove = async (s) => {
+    if (!window.confirm(t('scan.deleteConfirm'))) return;
+    try {
+      await api.delete(`/audits/${s.id}`);
+      toast(t('common.deleted'));
+      setSessions((prev) => (prev ? prev.filter((item) => item.id !== s.id) : prev));
     } catch (err) {
       toast(errorMessage(err), 'error');
     }
@@ -159,13 +170,26 @@ export default function Scan() {
                         </div>
                       </td>
                       <td className="td text-right">
-                        <Link
-                          to={`/scan/${s.id}`}
-                          className="btn-secondary !min-h-[32px] !px-3 !py-1 text-xs font-semibold"
-                        >
-                          <span>{t('scan.open')}</span>
-                          <IconChevronRight className="h-3.5 w-3.5" />
-                        </Link>
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Link
+                            to={`/scan/${s.id}`}
+                            className="btn-secondary !min-h-[32px] !px-3 !py-1 text-xs font-semibold"
+                          >
+                            <span>{t('scan.open')}</span>
+                            <IconChevronRight className="h-3.5 w-3.5" />
+                          </Link>
+                          {can(user, 'delete') && (
+                            <button
+                              type="button"
+                              className="btn-ghost !min-h-[32px] !p-1.5 text-ink-muted hover:text-crimson-600 dark:hover:text-red-400"
+                              onClick={() => remove(s)}
+                              title={t('scan.deleteSession')}
+                              aria-label={t('scan.deleteSession')}
+                            >
+                              <IconTrash className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

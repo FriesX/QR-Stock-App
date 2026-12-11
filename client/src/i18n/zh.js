@@ -190,6 +190,8 @@ export default {
     camera: '启用摄像头',
     stopCamera: '关闭摄像头',
     closeSession: '结束盘点批次',
+    deleteSession: '删除批次',
+    deleteConfirm: '确定永久删除此盘点批次吗？该批次中的所有扫码日志也将一并删除。',
     progress: '已核实',
     expected: '应盘',
     closeConfirm: '确定结束本次盘点吗？未扫描资产将被标记为 MISSING（盘亏）。',

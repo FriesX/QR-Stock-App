@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Html5Qrcode } from 'html5-qrcode';
 import { api, errorMessage } from '../api';
 import { useAuth, can } from '../AuthContext';
@@ -14,6 +14,7 @@ import {
   IconDownload,
   IconClose,
   IconChevronLeft,
+  IconTrash,
 } from '../components/Icons';
 
 const RESULTS = ['MATCHED', 'UNKNOWN', 'MISMATCH_LOC', 'DUPLICATE', 'MISSING'];
@@ -60,6 +61,7 @@ function Camera({ onCode, onStop }) {
 
 export default function AuditSession() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { t } = useI18n();
   const { user } = useAuth();
   const toast = useToast();
@@ -131,6 +133,18 @@ export default function AuditSession() {
     }
   };
 
+  const remove = async () => {
+    if (!window.confirm(t('scan.deleteConfirm'))) return;
+    try {
+      await api.delete(`/audits/${id}`);
+      setCamera(false);
+      toast(t('common.deleted'));
+      navigate('/scan', { replace: true });
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  };
+
   const exportExcel = async () => {
     try {
       const r = await api.get(`/audits/${id}/export`, { responseType: 'blob' });
@@ -183,7 +197,7 @@ export default function AuditSession() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!inProgress && (
             <button
               type="button"
@@ -202,6 +216,17 @@ export default function AuditSession() {
             >
               <IconClose className="h-4 w-4" />
               <span>{t('scan.closeSession')}</span>
+            </button>
+          )}
+          {can(user, 'delete') && (
+            <button
+              type="button"
+              className="btn-danger-soft !py-2 !px-3.5 text-xs font-semibold"
+              onClick={remove}
+              title={t('scan.deleteSession')}
+            >
+              <IconTrash className="h-4 w-4" />
+              <span>{t('scan.deleteSession')}</span>
             </button>
           )}
         </div>

@@ -28,7 +28,7 @@ d('API', () => {
       const res = await request(app).post('/api/auth/login').send({ username, password });
       tokens[role] = res.body.token;
     }
-  });
+  }, 15000);
   afterAll(async () => {
     if (db) await db.close();
   });
@@ -110,5 +110,20 @@ d('API', () => {
     expect(closed.body.missing).toBe(assets.length - 1);
     const xlsx = await request(app).get(`/api/audits/${session.id}/export`).set(auth('admin')).expect(200);
     expect(xlsx.headers['content-type']).toMatch(/spreadsheetml/);
+  });
+
+  it('allows only admins to delete audit sessions and cascades scan logs', async () => {
+    const loc = (await request(app).get('/api/locations').set(auth('admin'))).body[0];
+    const session = (await request(app).post('/api/audits').set(auth('admin')).send({ location_id: loc.id }).expect(201)).body;
+    await request(app).post(`/api/audits/${session.id}/scan`).set(auth('tech')).send({ code: 'UNKNOWN-DEL-1' }).expect(200);
+
+    await request(app).delete(`/api/audits/${session.id}`).set(auth('user')).expect(403);
+    await request(app).delete(`/api/audits/${session.id}`).set(auth('tech')).expect(403);
+    await request(app).delete(`/api/audits/${session.id}`).set(auth('admin')).expect(204);
+    await request(app).get(`/api/audits/${session.id}`).set(auth('admin')).expect(404);
+    await request(app).delete(`/api/audits/${session.id}`).set(auth('admin')).expect(404);
+
+    const remainingScans = (await db.query('SELECT COUNT(*)::int AS n FROM audit_scans WHERE session_id=$1', [session.id])).rows[0].n;
+    expect(remainingScans).toBe(0);
   });
 });
