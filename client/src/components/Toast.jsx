@@ -15,24 +15,21 @@ export function ToastProvider({ children }) {
     setToasts((t) => [...t, { id, message, kind }]);
     setTimeout(() => {
       setToasts((t) => t.filter((x) => x.id !== id));
-    }, 4000);
+    }, 4200);
   }, []);
 
   const theme = {
     success: {
-      card: 'bg-white border-emerald-300 text-slate-800 shadow-lg',
-      icon: <IconCheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />,
-      stripe: 'bg-emerald-500',
+      card: 'border-pine-600/35 bg-surface-elevated text-ink',
+      icon: <IconCheckCircle className="h-5 w-5 shrink-0 text-pine-600 dark:text-emerald-400" />,
     },
     error: {
-      card: 'bg-white border-rose-300 text-slate-800 shadow-lg',
-      icon: <IconAlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />,
-      stripe: 'bg-rose-500',
+      card: 'border-crimson-600/40 bg-surface-elevated text-ink',
+      icon: <IconAlertTriangle className="h-5 w-5 shrink-0 text-crimson-600 dark:text-red-400" />,
     },
     info: {
-      card: 'bg-white border-slate-300 text-slate-800 shadow-lg',
-      icon: <IconInfo className="w-5 h-5 text-slate-600 shrink-0" />,
-      stripe: 'bg-slate-500',
+      card: 'border-line-strong bg-surface-elevated text-ink',
+      icon: <IconInfo className="h-5 w-5 shrink-0 text-cobalt-600 dark:text-blue-400" />,
     },
   };
 
@@ -50,18 +47,17 @@ export function ToastProvider({ children }) {
             <div
               key={t.id}
               role="status"
-              className={`animate-slideDown relative flex items-start gap-3 overflow-hidden rounded-xl border p-3.5 text-sm transition-all ${item.card}`}
+              className={`animate-slideDown flex items-start gap-3 rounded-xl border p-3.5 text-sm shadow-popover ${item.card}`}
             >
-              <div className={`absolute bottom-0 left-0 top-0 w-1 ${item.stripe}`} />
               <div className="pt-0.5">{item.icon}</div>
               <div className="flex-1 font-medium leading-snug">{t.message}</div>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                className="rounded-md p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
                 aria-label="Dismiss"
               >
-                <IconClose className="w-4 h-4" />
+                <IconClose className="h-4 w-4" />
               </button>
             </div>
           );

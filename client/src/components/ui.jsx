@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
 import { useI18n } from '../i18n';
-import { IconClose, IconChevronLeft, IconChevronRight } from './Icons';
+import { IconClose, IconChevronLeft, IconChevronRight, IconInbox } from './Icons';
 
 export function Skeleton({ className = 'h-5 w-full' }) {
-  return <div className={`animate-skeleton rounded-lg bg-slate-200/80 ${className}`} />;
+  return <div className={`animate-skeleton rounded-lg bg-surface-muted ${className}`} />;
 }
 
 export function TableSkeleton({ rows = 6, cols = 5 }) {
   return (
-    <div className="space-y-3 p-4" aria-busy="true">
+    <div className="space-y-3 p-5" aria-busy="true">
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="flex items-center gap-4">
           {Array.from({ length: cols }).map((__, j) => (
@@ -43,7 +43,7 @@ export function Modal({ title, onClose, children, wide }) {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs transition-opacity animate-fade"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px] animate-fade"
       onMouseDown={onClose}
       role="presentation"
     >
@@ -51,50 +51,56 @@ export function Modal({ title, onClose, children, wide }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`card animate-slideDown max-h-[90vh] w-full overflow-hidden p-0 shadow-xl border border-slate-200 flex flex-col ${
+        className={`animate-slideDown flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-line-strong bg-surface-elevated shadow-overlay ${
           wide ? 'max-w-2xl' : 'max-w-lg'
         }`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/50">
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+        <div className="flex items-center justify-between border-b border-line bg-surface-muted/60 px-6 py-4">
+          <h2 className="text-base font-semibold text-ink">{title}</h2>
           <button
             type="button"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
             onClick={onClose}
             aria-label={t('common.close')}
           >
-            <IconClose className="w-5 h-5" />
+            <IconClose className="h-5 w-5" />
           </button>
         </div>
-        <div className="overflow-y-auto p-6 max-h-[calc(90vh-70px)]">{children}</div>
+        <div className="max-h-[calc(90vh-72px)] overflow-y-auto p-6">{children}</div>
       </div>
     </div>
   );
 }
 
 export function Field({ label, children, optional, hint }) {
+  const { t } = useI18n();
   return (
-    <label className="block mb-3">
-      <div className="mb-1.5 flex items-center justify-between">
+    <label className="mb-3 block">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
         <span className="label !mb-0">{label}</span>
-        {optional && <span className="text-[11px] font-normal text-slate-400">Optional</span>}
+        {optional && (
+          <span className="text-[11px] font-normal text-ink-muted">{t('common.optional')}</span>
+        )}
       </div>
       {children}
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1.5 text-xs text-ink-muted">{hint}</p>}
     </label>
   );
 }
 
 export function EmptyState({ title, description, action, icon: IconComponent }) {
   const { t } = useI18n();
+  const Icon = IconComponent || IconInbox;
   return (
-    <div className="flex flex-col items-center justify-center p-8 text-center sm:p-12">
-      <div className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-slate-100 text-slate-400">
-        {IconComponent ? <IconComponent className="w-6 h-6" /> : <div className="text-2xl font-mono">∅</div>}
+    <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+      <div className="mb-3.5 grid h-12 w-12 place-items-center rounded-xl border border-line bg-surface-muted/70 text-ink-muted">
+        <Icon className="h-5 w-5" />
       </div>
-      <h3 className="text-sm font-semibold text-slate-800">{title || t('common.noData')}</h3>
-      {description && <p className="mt-1 max-w-sm text-xs text-slate-500">{description}</p>}
+      <h3 className="text-sm font-semibold text-ink">{title || t('common.noData')}</h3>
+      {description && (
+        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-ink-muted">{description}</p>
+      )}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -105,13 +111,13 @@ export function Pagination({ current, totalPages, totalItems, onPageChange }) {
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 px-4 py-3 bg-slate-50/50">
-      <div className="text-xs text-slate-500">
-        {t('common.page')} <span className="font-semibold text-slate-700">{current}</span> of{' '}
-        <span className="font-semibold text-slate-700">{totalPages}</span>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-muted/45 px-4 py-3">
+      <div className="num text-xs text-ink-muted">
+        {t('common.page')} <span className="font-semibold text-ink">{current}</span> /{' '}
+        <span className="font-semibold text-ink">{totalPages}</span>
         {totalItems !== undefined && (
-          <span className="ml-2 border-l border-slate-200 pl-2">
-            <span className="font-semibold text-slate-700">{totalItems}</span> {t('common.rows')}
+          <span className="ml-2.5 border-l border-line-strong pl-2.5">
+            <span className="font-semibold text-ink">{totalItems}</span> {t('common.rows')}
           </span>
         )}
       </div>
@@ -120,22 +126,22 @@ export function Pagination({ current, totalPages, totalItems, onPageChange }) {
           type="button"
           onClick={() => onPageChange(current - 1)}
           disabled={current <= 1}
-          className="btn-secondary !px-2.5 !py-1 text-xs disabled:opacity-40"
+          className="btn-secondary !min-h-[32px] !px-2.5 !py-1 text-xs"
           aria-label="Previous page"
         >
-          <IconChevronLeft className="w-4 h-4" />
+          <IconChevronLeft className="h-4 w-4" />
         </button>
-        <span className="px-2 text-xs font-semibold text-slate-600">
+        <span className="num px-2 font-mono text-xs font-semibold text-ink-secondary">
           {current} / {totalPages}
         </span>
         <button
           type="button"
           onClick={() => onPageChange(current + 1)}
           disabled={current >= totalPages}
-          className="btn-secondary !px-2.5 !py-1 text-xs disabled:opacity-40"
+          className="btn-secondary !min-h-[32px] !px-2.5 !py-1 text-xs"
           aria-label="Next page"
         >
-          <IconChevronRight className="w-4 h-4" />
+          <IconChevronRight className="h-4 w-4" />
         </button>
       </div>
     </div>

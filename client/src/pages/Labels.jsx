@@ -3,38 +3,38 @@ import { QRCodeSVG } from 'qrcode.react';
 import { api } from '../api';
 import { useI18n } from '../i18n';
 import { TableSkeleton } from '../components/ui';
-import { IconPrint, IconSearch, IconQrCode } from '../components/Icons';
+import { IconPrint, IconSearch, IconQrCode, IconClose } from '../components/Icons';
 
 const TYPES = ['CPU', 'MONITOR', 'KEYBOARD', 'MOUSE', 'HEADSET'];
 
-/** Professional label: crisp border, precise QR, left-aligned text. */
+/** High-contrast physical asset sticker (always black ink on white stock for printing). */
 export function AssetLabel({ asset }) {
   const { t } = useI18n();
   return (
     <div
-      className="qr-label flex items-center gap-3 bg-white p-2.5 text-black rounded-sm"
+      className="qr-label flex items-center gap-3 rounded-sm bg-white p-2.5 text-black"
       style={{
-        border: '3px solid #000',
+        border: '2.5px solid #000',
         width: '8.2cm',
         height: '3.8cm',
         boxSizing: 'border-box',
       }}
     >
-      <div className="shrink-0">
-        <QRCodeSVG value={asset.asset_code} size={96} level="M" marginSize={0} />
+      <div className="shrink-0 bg-white">
+        <QRCodeSVG value={asset.asset_code} size={96} level="M" marginSize={0} bgColor="#ffffff" fgColor="#000000" />
       </div>
-      <div className="min-w-0 flex-1 text-left leading-snug" style={{ fontSize: '11px' }}>
-        <div className="font-mono text-[15px] font-black tracking-tight">{asset.asset_code}</div>
-        <div className="mt-1 text-slate-800">
-          {t('common.type')}: <b className="font-bold">{t('types.' + asset.asset_type)}</b>
+      <div className="min-w-0 flex-1 text-left leading-snug text-black" style={{ fontSize: '11px' }}>
+        <div className="font-mono text-[15px] font-bold tracking-tight text-black">{asset.asset_code}</div>
+        <div className="mt-1 text-neutral-800">
+          {t('common.type')}: <b className="font-bold text-black">{t('types.' + asset.asset_type)}</b>
         </div>
-        <div className="text-slate-800">
-          WS: <b className="font-mono font-bold">{asset.workstation_code || '-'}</b>
+        <div className="text-neutral-800">
+          WS: <b className="font-mono font-bold text-black">{asset.workstation_code || '-'}</b>
         </div>
-        <div className="truncate text-slate-800">
-          SN: <b className="font-mono">{asset.serial_number}</b>
+        <div className="truncate text-neutral-800">
+          SN: <b className="font-mono text-black">{asset.serial_number}</b>
         </div>
-        <div className="text-[9px] text-slate-500 uppercase mt-0.5 font-semibold">
+        <div className="mt-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-neutral-600">
           {asset.location_code || ''}
         </div>
       </div>
@@ -85,28 +85,41 @@ export default function Labels() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="no-print flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-5">
+      <div className="no-print flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1>{t('labels.title')}</h1>
-          <p className="mt-1 text-xs text-slate-500">{t('labels.subtitle')}</p>
+          <p className="mt-1 text-sm text-ink-muted">{t('labels.subtitle')}</p>
         </div>
-        <button
-          type="button"
-          className="btn-primary !py-2 !px-4 text-xs font-semibold flex items-center gap-2"
-          disabled={!selected.size}
-          onClick={() => window.print()}
-        >
-          <IconPrint className="w-4 h-4" />
-          <span>
-            {t('labels.printSelected')} ({selected.size})
-          </span>
-        </button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {selected.size > 0 && (
+            <button
+              type="button"
+              className="btn-secondary !py-2 !px-3 text-xs font-semibold"
+              onClick={() => setSelected(new Set())}
+            >
+              <IconClose className="h-3.5 w-3.5" />
+              <span>{t('labels.clearSelection')}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn-primary !py-2 !px-4 text-xs font-semibold"
+            disabled={!selected.size}
+            onClick={() => window.print()}
+          >
+            <IconPrint className="h-4 w-4" />
+            <span className="num">
+              {t('labels.printSelected')} ({selected.size})
+            </span>
+          </button>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 print:block">
-        {/* Asset Selection Table */}
-        <div className="no-print card overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 p-4 bg-slate-50/50">
+        {/* Asset Selection Workbench */}
+        <section className="no-print card overflow-hidden">
+          <div className="surface-strip flex flex-wrap items-center gap-2 p-4">
             <div className="relative min-w-[160px] flex-1">
               <input
                 className="input !py-1.5 !pl-8 text-xs font-medium"
@@ -114,11 +127,11 @@ export default function Labels() {
                 value={filters.q}
                 onChange={set('q')}
               />
-              <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+              <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
             </div>
             <select
               aria-label={t('common.location')}
-              className="input !w-auto !py-1.5 text-xs font-medium bg-white"
+              className="input !w-auto !py-1.5 text-xs font-medium"
               value={filters.location_id}
               onChange={set('location_id')}
             >
@@ -133,7 +146,7 @@ export default function Labels() {
             </select>
             <select
               aria-label={t('common.type')}
-              className="input !w-auto !py-1.5 text-xs font-medium bg-white"
+              className="input !w-auto !py-1.5 text-xs font-medium"
               value={filters.type}
               onChange={set('type')}
             >
@@ -151,14 +164,14 @@ export default function Labels() {
           {!rows ? (
             <TableSkeleton cols={4} rows={6} />
           ) : (
-            <div className="max-h-[500px] overflow-auto">
+            <div className="max-h-[540px] overflow-auto">
               <table className="w-full">
-                <thead className="sticky top-0 bg-slate-50/95 backdrop-blur-xs z-10 border-b border-slate-200">
+                <thead className="sticky top-0 z-10">
                   <tr>
                     <th className="th w-10">
                       <input
                         type="checkbox"
-                        className="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                        className="h-4 w-4 cursor-pointer rounded border-line-strong accent-signal"
                         aria-label={t('labels.selectAll')}
                         checked={!!allShown}
                         onChange={toggleAll}
@@ -170,29 +183,29 @@ export default function Labels() {
                     <th className="th text-right" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {rows.map((a) => (
                     <tr key={a.id} className="tr-hover">
                       <td className="td">
                         <input
                           type="checkbox"
-                          className="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                          className="h-4 w-4 cursor-pointer rounded border-line-strong accent-signal"
                           aria-label={a.asset_code}
                           checked={selected.has(a.id)}
                           onChange={() => toggle(a.id)}
                         />
                       </td>
-                      <td className="td font-mono font-semibold text-slate-900">{a.asset_code}</td>
-                      <td className="td font-medium text-slate-700">
+                      <td className="td font-mono text-xs font-semibold text-ink">{a.asset_code}</td>
+                      <td className="td text-xs font-medium text-ink-secondary">
                         {t('types.' + a.asset_type)}
                       </td>
-                      <td className="td font-mono text-xs text-slate-600">
+                      <td className="td font-mono text-xs text-ink-muted">
                         {a.workstation_code || '-'}
                       </td>
                       <td className="td text-right">
                         <button
                           type="button"
-                          className="btn-ghost !py-1 !px-2.5 text-xs font-semibold"
+                          className="btn-ghost !min-h-[28px] !px-2.5 !py-1 text-xs font-semibold text-signal"
                           onClick={() => printOnly(a)}
                         >
                           {t('labels.single')}
@@ -202,7 +215,7 @@ export default function Labels() {
                   ))}
                   {!rows.length && (
                     <tr>
-                      <td className="td text-center text-slate-400 py-6" colSpan={5}>
+                      <td className="td py-10 text-center text-ink-muted" colSpan={5}>
                         {t('common.noData')}
                       </td>
                     </tr>
@@ -211,35 +224,35 @@ export default function Labels() {
               </table>
             </div>
           )}
-        </div>
+        </section>
 
-        {/* Live Label Sheet Preview */}
-        <div
+        {/* Live Sticker Sheet Preview (#print-area) */}
+        <section
           id="print-area"
-          className="card p-6 flex flex-col justify-between print:border-none print:shadow-none print:p-0 print:bg-transparent print:w-full"
+          className="card flex flex-col overflow-hidden print:w-full print:border-none print:bg-transparent print:p-0 print:shadow-none"
         >
-          <div>
-            <div className="no-print flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-              <h2>{t('labels.preview')}</h2>
-              <span className="text-xs font-mono font-semibold text-brand-700">
-                {t('labels.selected', { n: selected.size })}
-              </span>
-            </div>
+          <div className="no-print surface-strip flex items-center justify-between px-5 py-3.5">
+            <h2>{t('labels.preview')}</h2>
+            <span className="num font-mono text-xs font-semibold text-signal">
+              {t('labels.selected', { n: selected.size })}
+            </span>
+          </div>
 
+          <div className="flex-1 p-5 print:p-0">
             {chosen.length === 0 ? (
-              <div className="no-print flex flex-col items-center justify-center p-12 text-center text-slate-400">
-                <IconQrCode className="w-12 h-12 mb-2 opacity-40" />
-                <p className="text-xs max-w-xs">{t('labels.selectHint')}</p>
+              <div className="no-print flex min-h-[260px] flex-col items-center justify-center rounded-lg border border-dashed border-line-strong bg-surface-muted/35 p-8 text-center text-ink-muted">
+                <IconQrCode className="mb-3 h-10 w-10 opacity-45" />
+                <p className="max-w-xs text-xs leading-relaxed">{t('labels.selectHint')}</p>
               </div>
             ) : (
-              <div className="flex flex-wrap gap-4 overflow-y-auto max-h-[500px] p-2 print:p-0 print:m-0 print:max-h-none print:overflow-visible print:gap-3">
+              <div className="flex max-h-[500px] flex-wrap gap-3.5 overflow-y-auto rounded-lg bg-surface-muted/45 p-4 print:m-0 print:max-h-none print:gap-3 print:overflow-visible print:bg-transparent print:p-0">
                 {chosen.map((a) => (
                   <AssetLabel key={a.id} asset={a} />
                 ))}
               </div>
             )}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

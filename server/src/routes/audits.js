@@ -244,4 +244,14 @@ router.get(
   })
 );
 
+router.delete(
+  '/audits/:id',
+  admin,
+  wrap(async (req, res) => {
+    const { rowCount } = await db.query('DELETE FROM audit_sessions WHERE id=$1', [req.params.id]);
+    if (!rowCount) throw notFound('Audit session not found');
+    res.status(204).end();
+  })
+);
+
 module.exports = router;

@@ -1,96 +1,109 @@
 import { useI18n } from '../i18n';
+import {
+  IconCheckCircle,
+  IconXCircle,
+  IconAlertTriangle,
+  IconRefresh,
+  IconSlash,
+} from './Icons';
 
-const STATUS_STYLES = {
+export const STATUS_STYLES = {
   New: {
-    chip: 'bg-sky-50 text-sky-700 border-sky-200',
-    dot: 'bg-sky-500',
+    chip: 'bg-cobalt-50 text-cobalt-700 border-cobalt-600/20 dark:bg-cobalt-500/15 dark:text-blue-300 dark:border-cobalt-500/35',
+    dot: 'bg-cobalt-600 dark:bg-blue-400',
   },
   'Up Running': {
-    chip: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    dot: 'bg-emerald-500',
+    chip: 'bg-pine-50 text-pine-700 border-pine-600/20 dark:bg-pine-500/15 dark:text-emerald-300 dark:border-pine-500/35',
+    dot: 'bg-pine-600 dark:bg-emerald-400',
   },
   Broken: {
-    chip: 'bg-rose-50 text-rose-700 border-rose-200',
-    dot: 'bg-rose-500',
+    chip: 'bg-crimson-50 text-crimson-700 border-crimson-600/25 dark:bg-crimson-500/15 dark:text-red-300 dark:border-crimson-500/35',
+    dot: 'bg-crimson-600 dark:bg-red-400',
   },
   Repaired: {
-    chip: 'bg-teal-50 text-teal-700 border-teal-200',
-    dot: 'bg-teal-500',
+    chip: 'bg-teal-50 text-teal-800 border-teal-600/25 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/35',
+    dot: 'bg-teal-600 dark:bg-teal-400',
   },
   Replaced: {
-    chip: 'bg-slate-100 text-slate-700 border-slate-300',
-    dot: 'bg-slate-400',
+    chip: 'bg-surface-muted text-ink-secondary border-line-strong',
+    dot: 'bg-ink-muted',
   },
   Open: {
-    chip: 'bg-amber-50 text-amber-700 border-amber-200',
-    dot: 'bg-amber-500',
+    chip: 'bg-ochre-50 text-ochre-700 border-ochre-600/25 dark:bg-ochre-500/15 dark:text-amber-300 dark:border-ochre-500/35',
+    dot: 'bg-ochre-600 dark:bg-amber-400',
   },
   Resolved: {
-    chip: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    dot: 'bg-emerald-500',
+    chip: 'bg-pine-50 text-pine-700 border-pine-600/20 dark:bg-pine-500/15 dark:text-emerald-300 dark:border-pine-500/35',
+    dot: 'bg-pine-600 dark:bg-emerald-400',
   },
 };
 
 export function StatusBadge({ status }) {
   const { t } = useI18n();
   const conf = STATUS_STYLES[status] || {
-    chip: 'bg-slate-100 text-slate-700 border-slate-200',
-    dot: 'bg-slate-400',
+    chip: 'bg-surface-muted text-ink-secondary border-line',
+    dot: 'bg-ink-muted',
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-wide ${conf.chip}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium tracking-tight whitespace-nowrap ${conf.chip}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${conf.dot}`} aria-hidden="true" />
-      {t(`status.${status}`)}
+      <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${conf.dot}`} aria-hidden="true" />
+      <span>{t(`status.${status}`)}</span>
     </span>
   );
 }
 
 export const RESULT_STYLES = {
   MATCHED: {
-    bg: 'bg-emerald-500',
-    chip: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    icon: '✔',
-    border: 'border-emerald-500',
+    bg: 'bg-pine-600',
+    chip: 'bg-pine-50 text-pine-700 border-pine-600/25 dark:bg-pine-500/15 dark:text-emerald-300 dark:border-pine-500/35',
+    panel: 'bg-pine-50/90 text-pine-700 border-pine-600/50 dark:bg-pine-500/12 dark:text-emerald-200 dark:border-pine-500/50',
+    border: 'border-pine-600',
+    Icon: IconCheckCircle,
   },
   UNKNOWN: {
-    bg: 'bg-rose-500',
-    chip: 'bg-rose-50 text-rose-700 border-rose-200',
-    icon: '✖',
-    border: 'border-rose-500',
+    bg: 'bg-crimson-600',
+    chip: 'bg-crimson-50 text-crimson-700 border-crimson-600/25 dark:bg-crimson-500/15 dark:text-red-300 dark:border-crimson-500/35',
+    panel: 'bg-crimson-50/90 text-crimson-700 border-crimson-600/50 dark:bg-crimson-500/12 dark:text-red-200 dark:border-crimson-500/50',
+    border: 'border-crimson-600',
+    Icon: IconXCircle,
   },
   MISMATCH_LOC: {
-    bg: 'bg-amber-500',
-    chip: 'bg-amber-50 text-amber-800 border-amber-200',
-    icon: '⚠',
-    border: 'border-amber-500',
+    bg: 'bg-ochre-600',
+    chip: 'bg-ochre-50 text-ochre-700 border-ochre-600/25 dark:bg-ochre-500/15 dark:text-amber-300 dark:border-ochre-500/35',
+    panel: 'bg-ochre-50/90 text-ochre-700 border-ochre-600/50 dark:bg-ochre-500/12 dark:text-amber-200 dark:border-ochre-500/50',
+    border: 'border-ochre-600',
+    Icon: IconAlertTriangle,
   },
   DUPLICATE: {
-    bg: 'bg-blue-500',
-    chip: 'bg-blue-50 text-blue-700 border-blue-200',
-    icon: '↻',
-    border: 'border-blue-500',
+    bg: 'bg-cobalt-600',
+    chip: 'bg-cobalt-50 text-cobalt-700 border-cobalt-600/25 dark:bg-cobalt-500/15 dark:text-blue-300 dark:border-cobalt-500/35',
+    panel: 'bg-cobalt-50/90 text-cobalt-700 border-cobalt-600/50 dark:bg-cobalt-500/12 dark:text-blue-200 dark:border-cobalt-500/50',
+    border: 'border-cobalt-600',
+    Icon: IconRefresh,
   },
   MISSING: {
-    bg: 'bg-slate-600',
-    chip: 'bg-slate-100 text-slate-800 border-slate-300',
-    icon: '∅',
-    border: 'border-slate-500',
+    bg: 'bg-ink-secondary',
+    chip: 'bg-surface-muted text-ink-secondary border-line-strong',
+    panel: 'bg-surface-muted text-ink border-line-strong',
+    border: 'border-line-strong',
+    Icon: IconSlash,
   },
 };
 
 export function ResultBadge({ result }) {
   const { t } = useI18n();
   const r = RESULT_STYLES[result] || RESULT_STYLES.MATCHED;
+  const Icon = r.Icon;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${r.chip}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${r.chip}`}
     >
-      <span className="font-mono text-[10px]">{r.icon}</span>
-      {t(`scan.results.${result}`)}
+      <Icon className="h-3.5 w-3.5 shrink-0" />
+      <span>{t(`scan.results.${result}`)}</span>
     </span>
   );
 }
